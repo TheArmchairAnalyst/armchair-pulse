@@ -57,6 +57,17 @@
     ".aa-ch .ch-btn{display:inline-block;font-size:14px;font-weight:600;text-decoration:none;border-radius:8px;padding:9px 14px;border:1px solid var(--p);color:var(--p);background:#fff}" +
     ".aa-ch .ch-btn.primary{background:var(--p);color:#fff}" +
     ".aa-ch .ch-btn:hover{opacity:.9}" +
+    // Armchair Picks: reverse card, Charcoal with Cream (approved colourway, brand guidelines p.11-12)
+    ".aa-ch.is-pick .ch-card{background:#1A1A1A;border-color:#1A1A1A;color:#EDE6CE}" +
+    ".aa-ch.is-pick h1{color:#EDE6CE}" +
+    ".aa-ch.is-pick h1 span{color:#BCD4D6}" +
+    ".aa-ch.is-pick .ch-one{color:rgba(237,230,206,.78)}" +
+    ".aa-ch.is-pick .ch-pick{background:#EDE6CE;color:#1A1A1A}" +
+    ".aa-ch.is-pick .ch-type{border-color:#BCD4D6;color:#BCD4D6}" +
+    ".aa-ch.is-pick .ch-tag{background:transparent;border-color:rgba(237,230,206,.3);color:#EDE6CE}" +
+    ".aa-ch.is-pick .ch-tv{border-color:rgba(237,230,206,.15)}" +
+    ".aa-ch.is-pick .ch-btn{background:transparent;border-color:#EDE6CE;color:#EDE6CE}" +
+    ".aa-ch.is-pick .ch-btn.primary{background:#EDE6CE;color:#1A1A1A}" +
     ".aa-pc .pc-kind,.aa-pc .pc-disc{display:none!important}" + // timeline labels hidden for now
     ".aa-pc .pc-ann-row{margin:8px 0 12px;font-size:13px}" + // ASX announcement link between the announcement text and My Take
     ".aa-pc .pc-ann{color:#6B6B6B;text-decoration:none;border-bottom:1px solid #DDD}" +
@@ -80,7 +91,7 @@
         "</div>";
     }
     var el = document.createElement("div");
-    el.className = "aa-ch";
+    el.className = "aa-ch" + (pick ? " is-pick" : "");
     el.innerHTML = "<style>" + CSS + "</style>" +
       '<div class="ch-card' + (code ? "" : " no-chart") + '"><div>' +
       (badges ? '<div class="ch-badges">' + badges + "</div>" : "") +
@@ -99,7 +110,9 @@
     var s = document.createElement("script");
     s.src = "https://s3.tradingview.com/external-embedding/embed-widget-mini-symbol-overview.js";
     s.async = true;
-    s.text = JSON.stringify({ symbol: "ASX:" + code, width: "100%", height: 220, locale: "en", dateRange: "12M", colorTheme: "light", isTransparent: true, autosize: true, trendLineColor: "rgba(81,131,148,1)", underLineColor: "rgba(81,131,148,0.25)", underLineBottomColor: "rgba(81,131,148,0)" });
+    var dark = el.classList.contains("is-pick");
+    s.text = JSON.stringify({ symbol: "ASX:" + code, width: "100%", height: 220, locale: "en", dateRange: "12M", colorTheme: dark ? "dark" : "light", isTransparent: true, autosize: true,
+      trendLineColor: dark ? "rgba(188,212,214,1)" : "rgba(81,131,148,1)", underLineColor: dark ? "rgba(188,212,214,0.18)" : "rgba(81,131,148,0.25)", underLineBottomColor: dark ? "rgba(188,212,214,0)" : "rgba(81,131,148,0)" });
     box.appendChild(s);
   }
 

@@ -7,10 +7,10 @@ python3 -m pip install -q --break-system-packages beautifulsoup4 lxml >/dev/null
 python3 "$S/fetch.py"            # downloads only posts not already cached in scripts/raw
 python3 "$S/parse.py"            # Pulse Check items -> scripts/data/c/*.json + index.json
 python3 "$S/articles.py"         # tagged articles from the company pages
-rm -rf "$R/c" && cp -r "$S/data/c" "$R/c" && cp "$S/data/index.json" "$R/index.json"
+rm -rf "$R/c" && cp -r "$S/data/c" "$R/c" && cp "$S/data/index.json" "$R/index.json" && cp "$S/data/companies.json" "$R/companies.json"
 cd "$R"
-if git status --porcelain -- c index.json | grep -q .; then
-  git add c index.json
+if git status --porcelain -- c index.json companies.json | grep -q .; then
+  git add c index.json companies.json
   git -c user.name="Armchair Pulse Bot" -c user.email="noreply@anthropic.com" commit -qm "Update Pulse Check database $(date -u +%Y-%m-%d)"
   git -c push.negotiate=true push -q origin HEAD:main
   echo "UPDATED: $(python3 -c "import json;d=json.load(open('index.json'));print(d['items'],'items,',len(d['companies']),'companies, latest',d['updated'])")"

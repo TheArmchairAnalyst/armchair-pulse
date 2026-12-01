@@ -38,17 +38,21 @@ def post_tags():
     tags = sorted({u.rstrip("/").split("/t/")[-1] for u in re.findall(r"<loc>([^<]+)</loc>", sm) if "/t/" in u})
     if not tags:  # fall back to the tags index page
         tags = sorted(set(re.findall(r'href="/t/([^"?#]+)"', get(BASE + "/tags"))))
-    out = {}
+    out, titles = {}, {}
     def crawl(tag):
         try:
-            return tag, sorted(set(re.findall(r"/p/([a-z0-9\-]+)", get(BASE + "/t/" + tag))))
+            h = get(BASE + "/t/" + tag)
+            m = re.search(r"<title>([^<]*)</title>", h)
+            title = m.group(1).split(" | ")[0].strip() if m else ""
+            return tag, sorted(set(re.findall(r"/p/([a-z0-9\-]+)", h))), title
         except Exception:
-            return tag, []
+            return tag, [], ""
     with cf.ThreadPoolExecutor(6) as ex:
-        for tag, posts in ex.map(crawl, tags):
+        for tag, posts, title in ex.map(crawl, tags):
+            titles[tag] = (title, len(posts))
             for p in posts:
                 out.setdefault(p, []).append(tag)
-    return out
+    return out, titles
 
 
 def article_meta(slug):
@@ -78,8 +82,37 @@ def article_meta(slug):
     }
 
 
+# Company search list (top bar + home page). Extra search words per ticker / unlisted slug.
+ALIASES = {"MSX": "neuroscientific nsb", "BLS": "bioxyne bxn", "RHY": "rhythym", "PME": "promedicus",
+           "EIQ": "echo iq", "4DX": "4dmedical", "MX1": "microx", "REG": "aged care", "CYV": "opthea opt",
+           "imunexus": "immunexus"}
+SEARCH_NAME = {"RHY": "Rhythm Biosciences"}
+UNLISTED = {"imunexus", "mls-bio"}   # private-company tags that still belong in search
+
+
+def write_companies(titles, arts_by):
+    rows, seen = [], set()
+    for slug, (title, n) in sorted(titles.items()):
+        if not n:
+            continue
+        t = tag_ticker(slug)
+        if not t and slug not in UNLISTED:
+            continue
+        key = t or slug
+        if key in seen:
+            continue
+        seen.add(key)
+        name = re.sub(r"\s*\(\s*ASX\s*:.*$", "", title).strip() or slug
+        row = [t or "", SEARCH_NAME.get(t, name), slug, len(arts_by.get(key, []))]
+        if ALIASES.get(key):
+            row.append(ALIASES[key])
+        rows.append(row)
+    json.dump(rows, open(os.path.join(HERE, "data", "companies.json"), "w"), ensure_ascii=False, separators=(",", ":"))
+    print(f"search list: {len(rows)} companies")
+
+
 def main():
-    tags = post_tags()
+    tags, titles = post_tags()
     by = {}
     # posts tagged only to give a company its page (see page_only.json) are daily editions,
     # not articles about that company, so they stay out of its Articles list
@@ -112,6 +145,7 @@ def main():
         else:
             idx["companies"].append({"t": t, "n": d["name"], "c": 0, "a": len(arts), "first": arts[-1]["date"], "last": arts[0]["date"], "takes": 0})
     json.dump(idx, open(idx_path, "w"), ensure_ascii=False, separators=(",", ":"))
+    write_companies(titles, by)
     print(f"articles attached: {sum(len(v) for v in by.values())} across {len(by)} companies")
 
 

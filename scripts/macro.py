@@ -88,7 +88,8 @@ TAIL_LINK = re.compile(r"\s*(?:<b>\s*)?\((?:(?!\().)*?<a [^>]+>.*?</a>(?:(?!\().
 
 def strip_tail_src(h, src):
     """Drop the trailing "(AFR)" source label - the card shows it on the link instead."""
-    h2 = TAIL_LINK.sub("", h).strip()
+    m = TAIL_LINK.search(h)
+    h2 = h[:m.start()].strip() if m and not re.search(r"\d", plain(m.group(0))) else h   # keep "(September 14th)"-style labels
     if h2 == h:
         h2 = re.sub(r"\s*\(\s*(?:<[^>]+>\s*)*" + re.escape(src) + r"(?:\s*</[^>]+>)*\s*\)\s*\.?\s*$", "", h).strip()
     h2 = re.sub(r"(<b>\s*)+$", "", h2).rstrip()
@@ -145,7 +146,8 @@ def macro_items(path):
             continue
         url = links[-1]
         src = src_name(txt, url)
-        cur = {"date": date, "html": strip_tail_src(P.inline_html(b), src), "src": src, "url": url,
+        html = re.sub(r"\s*(?:<[^>]+>\s*)*\|\s*(?:<[^>]+>\s*)*Stocks?\s+Affected\s*:.*$", "", P.inline_html(b), flags=re.I | re.S)  # tickers kept below
+        cur = {"date": date, "html": strip_tail_src(html, src), "src": src, "url": url,
                "tickers": tickers(txt), "take_html": [], "post": slug, "post_title": title}
         out.append(cur)
     for m in out:

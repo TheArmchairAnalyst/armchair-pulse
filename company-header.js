@@ -58,6 +58,9 @@
     ".aa-ch .ch-btn.primary{background:var(--p);color:#fff}" +
     ".aa-ch .ch-btn:hover{opacity:.9}" +
     ".aa-pc .pc-kind,.aa-pc .pc-disc{display:none!important}" + // timeline labels hidden for now
+    ".aa-pc .pc-meta .pc-ann{font-size:13px;font-weight:500;letter-spacing:0;text-transform:none;color:#6B6B6B;text-decoration:none;border-bottom:1px solid #DDD;margin-left:4px}" + // ASX announcement link beside the date
+    ".aa-pc .pc-meta .pc-ann:hover{color:#518394;border-color:#518394}" +
+    ".aa-pc .pc-item .pc-links:empty{display:none}" +
     "@media(max-width:800px){.aa-ch .ch-card{grid-template-columns:1fr;padding:20px;gap:20px}.aa-ch h1{font-size:34px}.aa-ch .ch-tv{min-height:200px}.aa-ch .ch-memo{align-items:flex-start}.aa-ch .ch-memo img{width:72px;height:56px}.aa-ch .ch-memo-name{font-size:19px}}";
 
   function build(meta, data) {
@@ -171,6 +174,32 @@
     reveal(el, startH);
     return true;
   }
+
+  // timeline: move each ASX announcement link up beside the date
+  function annByDate(root) {
+    root.querySelectorAll(".pc-item:not([data-ann])").forEach(function (it) {
+      it.setAttribute("data-ann", "1");
+      var a = it.querySelector(".pc-links a"), m = it.querySelector(".pc-meta");
+      if (!a || !m) return;
+      a.className = "pc-ann";
+      m.appendChild(a);
+    });
+  }
+  (function watchTimeline() {
+    var hooked = false;
+    var tryHook = function () {
+      var root = document.querySelector("[data-aa-pc]");
+      if (!root || hooked) return !!root;
+      hooked = true;
+      annByDate(root);
+      new MutationObserver(function () { annByDate(root); }).observe(root, { childList: true, subtree: true });
+      return true;
+    };
+    if (tryHook()) return;
+    var ob = new MutationObserver(function () { if (tryHook()) ob.disconnect(); });
+    ob.observe(document.documentElement, { childList: true, subtree: true });
+    setTimeout(function () { ob.disconnect(); }, 20000);
+  })();
 
   Promise.all([getJSON("meta.json"), getJSON("c/" + key + ".json")]).then(function (r) {
     var meta = r[0], data = r[1];

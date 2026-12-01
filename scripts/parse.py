@@ -164,7 +164,7 @@ def parse_post(path):
         cur = None
     for it in items:
         it.pop("_taking", None)
-        it["cat"] = category(it["section"])
+        it["cat"] = category(it["section"], re.sub(r"<[^>]+>", "", it["html"]))
     return title, date, items
 
 
@@ -177,12 +177,20 @@ CATS = [
 ]
 
 
-def category(section):
+RAISE_RE = re.compile(
+    r"placement|share purchase plan|\bspp\b|entitlement offer|rights issue|capital rais|"
+    r"\braise[sd]? (?:a |an )?(?:a\$|us\$|\$)|\brais(?:es|ed|ing) \$|r&(?:amp;)?d tax|tax incentive refund|"
+    r"convertible note|funding facility|(?:trading halt|suspension)[^.]{0,80}(?:raise|raising|placement|capital)",
+    re.I)
+
+
+def category(section, text=""):
     s = section.lower()
     for pat, label in CATS:
         if re.search(pat, s):
             return label
-    return "Pulse Check"
+    # items under the general Pulse Check heading that are really about funding
+    return "Cash Injection" if RAISE_RE.search(text) else "Pulse Check"
 
 
 def load_known():

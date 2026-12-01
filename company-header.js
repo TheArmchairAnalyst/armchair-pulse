@@ -59,7 +59,6 @@
     ".aa-ch .ch-btn:hover{opacity:.9}" +
     // Armchair Picks: white card with a cream ribbon across the top (replaces the small badge)
     ".aa-ch .ch-ribbon{grid-column:1/-1;margin:-28px -28px -8px;padding:11px 28px;background:#EDE6CE;border-radius:13px 13px 0 0;display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#1A1A1A}" +
-    ".aa-ch .ch-ribbon em{font-style:normal;font-weight:600;color:rgba(26,26,26,.6)}" +
     ".aa-ch.is-pick .ch-card{border-color:#E0D7BA}" +
     "@media(max-width:800px){.aa-ch .ch-ribbon{margin:-20px -20px -4px;padding:10px 20px}}" +
     ".aa-pc .pc-kind,.aa-pc .pc-disc{display:none!important}" + // timeline labels hidden for now
@@ -74,7 +73,7 @@
     var md = (meta && meta[key]) || {};
     var watch = md.list === "watch";
     var pick = md.list === "pick" || (!watch && items.some(function (i) { return /pick/i.test(i.disclosure || ""); }));
-    var ribbon = pick ? '<div class="ch-ribbon"><span>\uD83E\uDE91 Armchair Pick</span><em>High conviction</em></div>' : "";
+    var ribbon = pick ? '<div class="ch-ribbon"><span>\uD83E\uDE91 Armchair Pick</span></div>' : "";
     var badges = (watch ? '<span class="ch-watch">\uD83D\uDC40 Watchlist</span>' : "");
     var tags = (md.type ? '<span class="ch-type">' + esc(md.type) + "</span>" : "") +
       (md.sub ? md.sub.split(",").map(function (x) { return x.trim() ? '<span class="ch-tag">' + esc(x.trim()) + "</span>" : ""; }).join("") : "");

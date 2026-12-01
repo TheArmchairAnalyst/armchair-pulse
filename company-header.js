@@ -54,11 +54,7 @@
     ".aa-ch .ch-btn{display:inline-block;font-size:14px;font-weight:600;text-decoration:none;border-radius:8px;padding:9px 14px;border:1px solid var(--p);color:var(--p);background:#fff}" +
     ".aa-ch .ch-btn.primary{background:var(--p);color:#fff}" +
     ".aa-ch .ch-btn:hover{opacity:.9}" +
-    ".aa-pc .pc-disc{display:none!important}" + // no Armchair Pick label in the timeline
-    ".aa-pc .pc-item .pc-links{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin-top:12px}" + // label + announcement on the bottom row
-    ".aa-pc .pc-item .pc-links .pc-kind{margin-left:auto}" +
-    ".aa-pc .pc-item .pc-links a{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:600;color:#518394;background:#fff;border:1px solid #518394;border-radius:6px;padding:6px 12px;text-decoration:none}" +
-    ".aa-pc .pc-item .pc-links a:hover{background:#518394;color:#fff}" +
+    ".aa-pc .pc-kind,.aa-pc .pc-disc{display:none!important}" + // timeline labels hidden for now
     "@media(max-width:800px){.aa-ch .ch-card{grid-template-columns:1fr;padding:20px;gap:20px}.aa-ch h1{font-size:34px}.aa-ch .ch-tv{min-height:200px}.aa-ch .ch-memo{align-items:flex-start}.aa-ch .ch-memo img{width:72px;height:56px}.aa-ch .ch-memo-name{font-size:19px}}";
 
   function build(meta, data) {
@@ -153,20 +149,6 @@
     reveal(el);
     return true;
   }
-
-  // timeline: move each item's label down to the bottom row, beside the ASX announcement link
-  function stackLabels() {
-    document.querySelectorAll(".aa-pc .pc-item:not([data-st])").forEach(function (it) {
-      it.setAttribute("data-st", "1");
-      var kind = it.querySelector(".pc-meta .pc-kind");
-      if (!kind) return;
-      var row = it.querySelector(".pc-links");
-      if (!row) { row = document.createElement("div"); row.className = "pc-links"; it.appendChild(row); }
-      row.appendChild(kind);
-    });
-  }
-  stackLabels();
-  new MutationObserver(stackLabels).observe(document.body, { childList: true, subtree: true });
 
   Promise.all([getJSON("meta.json"), getJSON("c/" + key + ".json")]).then(function (r) {
     var meta = r[0], data = r[1];

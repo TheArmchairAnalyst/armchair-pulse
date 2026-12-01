@@ -32,8 +32,7 @@
 .aa-pc .pc-links{display:flex;flex-wrap:wrap;gap:6px 16px;margin:10px 0 0;font-size:13px}
 .aa-pc .pc-links a{color:var(--m);text-decoration:none;border-bottom:1px solid var(--b)}
 .aa-pc .pc-links a:hover{color:var(--p);border-color:var(--p)}
-.aa-pc .pc-more{display:block;margin:4px 0 0 30px;border:1px solid var(--b);background:#fff;border-radius:8px;padding:10px 18px;font:inherit;font-size:14px;cursor:pointer;color:var(--t)}
-.aa-pc .pc-more:hover{border-color:var(--p);color:var(--p)}
+.aa-pc .pc-sentinel{height:1px}
 @media (max-width:640px){
 .aa-pc .pc-tabs{width:100%}.aa-pc .pc-tabs button{flex:1;padding:8px 6px;font-size:13px}
 .aa-pc .pc-item{padding-left:18px}.aa-pc .pc-art{flex-direction:column;gap:0}.aa-pc .pc-art img{width:100%;flex:none}
@@ -43,7 +42,7 @@
   <div class="pc-tabs" role="tablist" aria-label="Filter timeline"><button type="button" role="tab" class="on" data-f="all">All</button><button type="button" role="tab" data-f="art">Articles</button><button type="button" role="tab" data-f="pc">Pulse Checks</button></div>
 </div>
 <ol class="pc-list"></ol>
-<button type="button" class="pc-more" hidden>Show more</button>
+<div class="pc-sentinel" aria-hidden="true"></div>
 <script>
 (function(){
 var ME=document.currentScript;
@@ -78,11 +77,11 @@ function init(root){
     var pcs=(d.items||[]).map(function(i){i.k="pc";return i;}),arts=(d.articles||[]).map(function(a){a.k="art";return a;});
     if(!pcs.length&&!arts.length)return;
     var all=pcs.concat(arts).sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:(a.k==="art"?-1:1);});
-    var list=root.querySelector(".pc-list"),more=root.querySelector(".pc-more"),tabs=root.querySelectorAll(".pc-tabs button");
+    var list=root.querySelector(".pc-list"),sentinel=root.querySelector(".pc-sentinel"),tabs=root.querySelectorAll(".pc-tabs button");
     var counts={all:all.length,art:arts.length,pc:pcs.length};
     tabs.forEach(function(b){if(!counts[b.getAttribute("data-f")])b.style.display="none";});
     if(!arts.length||!pcs.length)root.querySelector(".pc-tabs").style.display="none";
-    var mode="all",shown=0;
+    var mode="all",shown=0,done=false;
     function rows(){return mode==="all"?all:all.filter(function(x){return x.k===mode;});}
     function artItem(a){
       return '<li class="pc-item is-art"><p class="pc-meta">'+esc(fmt(a.date))+'<span class="pc-kind">Article</span></p><a class="pc-art" href="'+esc(SITE+a.post)+'" target="_top">'+(a.img?'<img src="'+esc(a.img)+'" alt="" loading="lazy">':"")+'<div class="pc-art-body"><h3 class="pc-art-title">'+esc(a.title)+"</h3>"+(a.hook?'<p class="pc-art-hook">'+esc(a.hook)+"</p>":"")+(a.rt?'<p class="pc-art-rt">'+a.rt+" min read</p>":"")+"</div></a></li>";
@@ -102,11 +101,15 @@ function init(root){
       var next=r.slice(shown,shown+PAGE);
       list.insertAdjacentHTML("beforeend",next.map(function(x){return x.k==="art"?artItem(x):pcItem(x);}).join(""));shown+=next.length;
       list.querySelectorAll(".pc-text a,.pc-take a").forEach(function(a){a.target="_blank";a.rel="noopener";});
-      var left=r.length-shown;more.hidden=left<=0;more.textContent="Show "+Math.min(left,PAGE)+" more ("+left+" left)";
+      done=shown>=r.length;
     }
     list.addEventListener("click",function(e){var b=e.target.closest(".pc-rm");if(!b)return;var box=b.closest(".pc-take");box.classList.toggle("is-clamped");b.textContent=box.classList.contains("is-clamped")?"Read more":"Show less";});
     tabs.forEach(function(b){b.addEventListener("click",function(){tabs.forEach(function(x){x.classList.toggle("on",x===b);x.setAttribute("aria-selected",x===b?"true":"false");});mode=b.getAttribute("data-f");render(true);});});
-    more.addEventListener("click",function(){render(false);});
+    if("IntersectionObserver" in window){
+      var fill=function(){if(done||root.hidden)return;if(sentinel.getBoundingClientRect().top<window.innerHeight+800){render(false);requestAnimationFrame(fill);}};
+      new IntersectionObserver(function(es){if(es[0].isIntersecting)fill();},{rootMargin:"800px 0px"}).observe(sentinel);
+      root.addEventListener("click",function(e){if(e.target.closest(".pc-tabs button"))requestAnimationFrame(fill);});
+    }else{PAGE=1e6;}
     render(true);root.hidden=false;
     if(arts.length){hideFeed();setTimeout(hideFeed,600);setTimeout(hideFeed,1800);}
   }).catch(function(){});

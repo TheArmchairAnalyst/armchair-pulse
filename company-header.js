@@ -42,6 +42,7 @@
     ".aa-ch .ch-sub{font-size:16px;color:var(--m);margin:12px 0 0}" +
     ".aa-ch .ch-one{font-size:17px;line-height:1.45;color:var(--m);margin:12px 0 0}" +
     ".aa-ch .ch-tv{border:1px solid var(--b);border-radius:10px;overflow:hidden;min-height:220px}" +
+    ".aa-ch .ch-tags{margin:14px 0 0}" +
     ".aa-ch .ch-tag{border:1px solid var(--b);color:var(--t);background:#F7F7F7;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;border-radius:5px;padding:4px 9px}" +
     ".aa-ch .ch-watch{background:#E6EEF0;color:var(--p);font-weight:600;font-size:12px;letter-spacing:.04em;text-transform:uppercase;border-radius:5px;padding:5px 9px}" +
     ".aa-ch .ch-memo{grid-column:1/-1;display:flex;gap:18px;align-items:center;border-top:1px solid var(--b);padding-top:22px}" +
@@ -59,7 +60,8 @@
     var md = (meta && meta[key]) || {};
     var watch = md.list === "watch";
     var pick = md.list === "pick" || (!watch && items.some(function (i) { return /pick/i.test(i.disclosure || ""); }));
-    var badges = (pick ? '<span class="ch-pick">\uD83E\uDE91 Armchair Pick</span>' : "") + (watch ? '<span class="ch-watch">\uD83D\uDC40 Watchlist</span>' : "") + (md.type ? '<span class="ch-type">' + esc(md.type) + "</span>" : "") +
+    var badges = (pick ? '<span class="ch-pick">\uD83E\uDE91 Armchair Pick</span>' : "") + (watch ? '<span class="ch-watch">\uD83D\uDC40 Watchlist</span>' : "");
+    var tags = (md.type ? '<span class="ch-type">' + esc(md.type) + "</span>" : "") +
       (md.sub ? md.sub.split(",").map(function (x) { return x.trim() ? '<span class="ch-tag">' + esc(x.trim()) + "</span>" : ""; }).join("") : "");
     var mm = md.memo, memo = "";
     if (mm && (mm.pdf || mm.article)) {
@@ -74,6 +76,7 @@
       '<div class="ch-card' + (code ? "" : " no-chart") + '"><div>' +
       (badges ? '<div class="ch-badges">' + badges + "</div>" : "") +
       "<h1>" + esc(name) + (code ? ' <span>(ASX: ' + esc(code) + ")</span>" : "") + "</h1>" +
+      (tags ? '<div class="ch-badges ch-tags">' + tags + "</div>" : "") +
       (md.one ? '<p class="ch-one">' + esc(md.one) + "</p>" : "") +
       memo + "</div>" +
       (code ? '<div class="ch-tv"><div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div></div></div>' : "") +

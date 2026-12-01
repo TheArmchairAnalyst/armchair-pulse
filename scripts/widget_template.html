@@ -1,0 +1,130 @@
+<div class="aa-pc" data-aa-pc hidden>
+<style>
+.aa-pc{--p:#518394;--cream:#EDE6CE;--bg:#F7F7F7;--t:#1A1A1A;--m:#1A1A1A99;--b:#BCD4D6;width:100%;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--t);text-align:left;box-sizing:border-box}
+.aa-pc *{box-sizing:border-box}
+.aa-pc[hidden]{display:none!important}
+.aa-pc .pc-head{display:flex;margin:0 0 24px}
+.aa-pc .pc-tabs{display:inline-flex;border:1px solid var(--b);border-radius:999px;overflow:hidden;background:#fff}
+.aa-pc .pc-tabs button{border:0;background:transparent;font:inherit;font-size:14px;padding:8px 16px;cursor:pointer;color:var(--t);white-space:nowrap}
+.aa-pc .pc-tabs button.on{background:var(--p);color:#fff}
+.aa-pc .pc-list{list-style:none;margin:0;padding:0;border-left:2px solid var(--b);margin-left:6px}
+.aa-pc .pc-item{position:relative;padding:0 0 28px 24px}
+.aa-pc .pc-item:before{content:"";position:absolute;left:-7px;top:4px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:2px solid var(--p)}
+.aa-pc .pc-item.is-art:before{background:var(--p)}
+.aa-pc .pc-meta{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--p);margin:0 0 8px}
+.aa-pc .pc-kind{font-size:11px;letter-spacing:.04em;border-radius:4px;padding:2px 6px;background:#fff;border:1px solid var(--b);color:var(--m)}
+.aa-pc .pc-disc{font-size:11px;letter-spacing:.04em;background:var(--cream);color:var(--t);border-radius:4px;padding:2px 6px}
+.aa-pc .pc-art{display:flex;gap:18px;align-items:stretch;background:#fff;border:1px solid var(--b);border-radius:10px;overflow:hidden;text-decoration:none;color:var(--t);transition:border-color .15s}
+.aa-pc .pc-art:hover{border-color:var(--p)}
+.aa-pc .pc-art img{flex:0 0 220px;width:220px;aspect-ratio:16/9;object-fit:cover;display:block;background:var(--cream)}
+.aa-pc .pc-art-body{padding:14px 16px 14px 0;min-width:0}
+.aa-pc .pc-art-title{font-family:"PP Right Serif",Georgia,serif;font-weight:500;letter-spacing:-0.03em;font-size:22px;line-height:1.2;margin:0 0 6px}
+.aa-pc .pc-art-hook{font-size:15px;line-height:1.45;color:var(--m);margin:0 0 8px}
+.aa-pc .pc-art-rt{font-size:13px;color:var(--m);margin:0}
+.aa-pc .pc-text{font-size:16px;line-height:1.5;margin:0}
+.aa-pc .pc-text b{font-weight:600}
+.aa-pc .pc-text a,.aa-pc .pc-take a{color:var(--p)}
+.aa-pc .pc-take{margin:10px 0 0;background:#fff;border:1px solid var(--b);border-left:3px solid var(--p);border-radius:6px;padding:12px 14px;font-size:15px;line-height:1.5}
+.aa-pc .pc-take p{margin:0 0 6px}.aa-pc .pc-take p:last-child{margin:0}
+.aa-pc .pc-take-lbl{display:block;font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--m);margin:0 0 6px}
+.aa-pc .pc-take.is-clamped .pc-extra{display:none}
+.aa-pc .pc-rm{border:0;background:none;padding:0;margin:4px 0 0;font:inherit;font-size:13px;color:var(--p);cursor:pointer;text-decoration:underline}
+.aa-pc .pc-links{display:flex;flex-wrap:wrap;gap:6px 16px;margin:10px 0 0;font-size:13px}
+.aa-pc .pc-links a{color:var(--m);text-decoration:none;border-bottom:1px solid var(--b)}
+.aa-pc .pc-links a:hover{color:var(--p);border-color:var(--p)}
+.aa-pc .pc-more{display:block;margin:4px 0 0 30px;border:1px solid var(--b);background:#fff;border-radius:8px;padding:10px 18px;font:inherit;font-size:14px;cursor:pointer;color:var(--t)}
+.aa-pc .pc-more:hover{border-color:var(--p);color:var(--p)}
+@media (max-width:640px){
+.aa-pc .pc-tabs{width:100%}.aa-pc .pc-tabs button{flex:1;padding:8px 6px;font-size:13px}
+.aa-pc .pc-item{padding-left:18px}.aa-pc .pc-art{flex-direction:column;gap:0}.aa-pc .pc-art img{width:100%;flex:none}
+.aa-pc .pc-art-body{padding:12px 14px}.aa-pc .pc-art-title{font-size:20px}.aa-pc .pc-text{font-size:15px}.aa-pc .pc-take{font-size:14px}}
+</style>
+<div class="pc-head">
+  <div class="pc-tabs" role="tablist" aria-label="Filter timeline"><button type="button" role="tab" class="on" data-f="all">All</button><button type="button" role="tab" data-f="art">Articles</button><button type="button" role="tab" data-f="pc">Pulse Checks</button></div>
+</div>
+<ol class="pc-list"></ol>
+<button type="button" class="pc-more" hidden>Show more</button>
+<script>
+(function(){
+var ME=document.currentScript;
+var DATA_URL="__DATA_URL__";
+var BACKUP_URL="https://cdn.jsdelivr.net/gh/TheArmchairAnalyst/armchair-pulse@main/c/{T}.json";
+function getJSON(u){return fetch(u).then(function(r){if(!r.ok)throw new Error(r.status);return r.json();});}
+var INLINE=__INLINE__;
+var FEED_ID="c1319058-ecab-49b1-b8dd-a30ae4ce09ce";
+var PAGE=8,MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],SITE="https://thearmchairanalyst.com/p/";
+var inFrame=false;try{inFrame=window.self!==window.top;}catch(e){inFrame=true;}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];});}
+function fmt(d){var p=String(d).split("-");return p.length<3?d:(+p[2])+" "+MON[+p[1]-1]+" "+p[0];}
+function ticker(){
+  var m=String(window.location.pathname).match(/\/t\/([^/?#]+)/),slug=m?decodeURIComponent(m[1]):"";
+  var MAP={"ebr-systems":"EBR"};if(MAP[slug])return MAP[slug];
+  var s=slug.match(/asx-+([a-z0-9]{2,4})-*$/i);if(s)return s[1].toUpperCase();
+  var h=document.querySelector("h1")||document.querySelector("h2");var t=(h?h.textContent:"").match(/\(ASX:\s*([A-Z0-9]{2,4})\)/);return t?t[1]:"";
+}
+function hideFeed(){
+  var f=document.querySelector('[data-node-id="'+FEED_ID+'"]')||document.getElementById(FEED_ID);
+  if(f){f.style.display="none";return;}
+  var card=document.querySelector('a.embla__slide__number');
+  if(card){var el=card;while(el.parentElement&&!el.parentElement.querySelector("[data-aa-pc]"))el=el.parentElement;if(el&&el.parentElement)el.style.display="none";}
+}
+function init(root){
+  if(root.getAttribute("data-ready"))return;root.setAttribute("data-ready","1");
+  var T=ticker();if(!T)return;
+  var load=INLINE&&INLINE[T]?Promise.resolve(INLINE[T]):
+    getJSON(DATA_URL.replace("{T}",T)).catch(function(){return getJSON(BACKUP_URL.replace("{T}",T));}).catch(function(){return null;});
+  load.then(function(d){
+    if(!d)return;
+    var pcs=(d.items||[]).map(function(i){i.k="pc";return i;}),arts=(d.articles||[]).map(function(a){a.k="art";return a;});
+    if(!pcs.length&&!arts.length)return;
+    var all=pcs.concat(arts).sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:(a.k==="art"?-1:1);});
+    var list=root.querySelector(".pc-list"),more=root.querySelector(".pc-more"),tabs=root.querySelectorAll(".pc-tabs button");
+    var counts={all:all.length,art:arts.length,pc:pcs.length};
+    tabs.forEach(function(b){if(!counts[b.getAttribute("data-f")])b.style.display="none";});
+    if(!arts.length||!pcs.length)root.querySelector(".pc-tabs").style.display="none";
+    var mode="all",shown=0;
+    function rows(){return mode==="all"?all:all.filter(function(x){return x.k===mode;});}
+    function artItem(a){
+      return '<li class="pc-item is-art"><p class="pc-meta">'+esc(fmt(a.date))+'<span class="pc-kind">Article</span></p><a class="pc-art" href="'+esc(SITE+a.post)+'" target="_top">'+(a.img?'<img src="'+esc(a.img)+'" alt="" loading="lazy">':"")+'<div class="pc-art-body"><h3 class="pc-art-title">'+esc(a.title)+"</h3>"+(a.hook?'<p class="pc-art-hook">'+esc(a.hook)+"</p>":"")+(a.rt?'<p class="pc-art-rt">'+a.rt+" min read</p>":"")+"</div></a></li>";
+    }
+    function pcItem(i){
+      var disc=i.disclosure&&/held|pick/i.test(i.disclosure)?'<span class="pc-disc">'+esc(/pick/i.test(i.disclosure)?"Armchair Pick":"Held")+"</span>":"";
+      var t=i.take_html||[],take="";
+      if(t.length){
+        var long=t.length>3||t.join("").length>420;
+        take='<div class="pc-take'+(long?" is-clamped":"")+'"><span class="pc-take-lbl">🪑 My take</span>'+t.map(function(p,k){return "<p"+(long&&k>=2?' class="pc-extra"':"")+">"+p+"</p>";}).join("")+(long?'<button type="button" class="pc-rm">Read more</button>':"")+"</div>";
+      }
+      var links='<div class="pc-links"><a href="'+esc(i.pdf)+'" target="_blank" rel="noopener">ASX announcement ↗</a></div>';
+      return '<li class="pc-item"><p class="pc-meta">'+esc(fmt(i.date))+'<span class="pc-kind">Pulse Check</span>'+disc+'</p><p class="pc-text">'+i.html+"</p>"+take+links+"</li>";
+    }
+    function render(reset){
+      var r=rows();if(reset){list.innerHTML="";shown=0;}
+      var next=r.slice(shown,shown+PAGE);
+      list.insertAdjacentHTML("beforeend",next.map(function(x){return x.k==="art"?artItem(x):pcItem(x);}).join(""));shown+=next.length;
+      list.querySelectorAll(".pc-text a,.pc-take a").forEach(function(a){a.target="_blank";a.rel="noopener";});
+      var left=r.length-shown;more.hidden=left<=0;more.textContent="Show "+Math.min(left,PAGE)+" more ("+left+" left)";
+    }
+    list.addEventListener("click",function(e){var b=e.target.closest(".pc-rm");if(!b)return;var box=b.closest(".pc-take");box.classList.toggle("is-clamped");b.textContent=box.classList.contains("is-clamped")?"Read more":"Show less";});
+    tabs.forEach(function(b){b.addEventListener("click",function(){tabs.forEach(function(x){x.classList.toggle("on",x===b);x.setAttribute("aria-selected",x===b?"true":"false");});mode=b.getAttribute("data-f");render(true);});});
+    more.addEventListener("click",function(){render(false);});
+    render(true);root.hidden=false;
+    if(arts.length){hideFeed();setTimeout(hideFeed,600);setTimeout(hideFeed,1800);}
+  }).catch(function(){});
+}
+function hoist(){
+  if(!inFrame)return false;
+  try{
+    var fe=window.frameElement,pw=window.parent,pd=pw.document;
+    if(!fe||!pd||String(pw.location.hostname).indexOf("thearmchairanalyst.com")<0)return false;
+    if(pd.querySelector("[data-aa-pc]")){fe.style.display="none";return true;}
+    var root=document.querySelector("[data-aa-pc]");if(!root||!ME)return false;
+    var c=root.cloneNode(true);c.querySelectorAll("script").forEach(function(x){x.parentNode.removeChild(x);});
+    fe.parentNode.insertBefore(pd.importNode(c,true),fe);fe.style.display="none";
+    var sc=pd.createElement("script");sc.textContent=ME.textContent;pd.body.appendChild(sc);return true;
+  }catch(e){return false;}
+}
+function boot(){if(hoist())return;document.querySelectorAll("[data-aa-pc]").forEach(init);}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
+})();
+</script>
+</div>

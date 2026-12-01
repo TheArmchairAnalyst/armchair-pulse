@@ -10,7 +10,7 @@ from bs4 import BeautifulSoup
 HERE = os.path.dirname(os.path.abspath(__file__))
 RAW = os.path.join(HERE, "raw")
 C = os.path.join(HERE, "data", "c")
-RENAMES = {"BXN": "BLS", "NSB": "MSX", "LTR": "LTP"}
+RENAMES = {"BXN": "BLS", "NSB": "MSX", "LTR": "LTP", "OPT": "CYV"}
 SLUG_TICKER = {"ebr-systems": "EBR"}   # company tags whose slug has no "-asx-XXX" ending
 BASE = "https://thearmchairanalyst.com"
 BOILER = ("good morning", "welcome to today", "subscribed to", "view image", "hey armchair", "morning armchair", "disclosure", "this information is general", "general advice", "note:", "share this", "forward this")
@@ -81,12 +81,21 @@ def article_meta(slug):
 def main():
     tags = post_tags()
     by = {}
+    # posts tagged only to give a company its page (see page_only.json) are daily editions,
+    # not articles about that company, so they stay out of its Articles list
+    po = os.path.join(HERE, "page_only.json")
+    page_only = {(p, t) for p, ts in (json.load(open(po)).items() if os.path.exists(po) else []) for t in ts}
+    skipped = 0
     for slug, tlist in tags.items():
         for tg in tlist:
             t = tag_ticker(tg) or tg   # topic tags (e.g. trial-results) are keyed by their slug
+            if (slug, t) in page_only:
+                skipped += 1
+                continue
             m = article_meta(slug)
             if m:
                 by.setdefault(t, []).append(m)
+    print(f"skipped {skipped} daily-edition tags")
     idx_path = os.path.join(HERE, "data", "index.json")
     idx = json.load(open(idx_path))
     known = {c["t"]: c for c in idx["companies"]}

@@ -14,8 +14,8 @@ BASE = "https://thearmchairanalyst.com/p/"
 
 TICK_RE = re.compile(r"(?:ASX|AXS)\s*:\s*([A-Z0-9]{2,4})\b")
 ASX_LINK = re.compile(r"announcements\.asx\.com\.au|asx\.com\.au/asxpdf|cdn-api\.markitdigital\.com")
-RENAMES = {"BXN": "BLS", "NSB": "MSX", "LTR": "LTP"}
-NAME_FIX = {"HXL": "Hexima", "LTP": "LTR Pharma", "CSL": "CSL"}          # ticker changes -> current code
+RENAMES = {"BXN": "BLS", "NSB": "MSX", "LTR": "LTP", "OPT": "CYV"}
+NAME_FIX = {"HXL": "Hexima", "LTP": "LTR Pharma", "CSL": "CSL", "CYV": "Ceryvyn Therapeutics"}          # ticker changes -> current code
 CHAIR = "\U0001FA91"                             # 🪑
 
 

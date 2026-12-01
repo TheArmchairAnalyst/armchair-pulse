@@ -16,6 +16,7 @@ TICK_RE = re.compile(r"(?:ASX|AXS)\s*:\s*([A-Z0-9]{2,4})\b")
 ASX_LINK = re.compile(r"announcements\.asx\.com\.au|asx\.com\.au/asxpdf|cdn-api\.markitdigital\.com")
 RENAMES = {"BXN": "BLS", "NSB": "MSX", "LTR": "LTP", "OPT": "CYV", "IRX": "NX1"}
 NAME_FIX = {"HXL": "Hexima", "LTP": "LTR Pharma", "CSL": "CSL", "CYV": "Ceryvyn Therapeutics"}          # ticker changes -> current code
+SIGNOFF = re.compile(r"^(see you|the armchair analyst$|until (next|tomorrow)|have a (great|good|lovely)|cheers|thanks for reading)", re.I)
 CHAIR = "\U0001FA91"                             # 🪑
 
 
@@ -112,6 +113,9 @@ def parse_post(path):
             continue
         txt = clean(b.get_text())
         if not txt:
+            continue
+        if SIGNOFF.match(txt):
+            section, cur = "", None
             continue
         bt = "".join(x.get_text() for x in b.find_all(["strong", "b"]))
         if len(txt) <= 50 and not b.find("a") and not TICK_RE.search(txt) and len(clean(bt)) >= 0.9 * len(txt) and not txt.startswith(CHAIR):

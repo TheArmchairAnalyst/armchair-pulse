@@ -32,6 +32,7 @@ SRC_FIX = {"fiercebiotech": "Fierce Biotech", "fiercepharma": "Fierce Pharma", "
            "fierecepharma": "Fierce Pharma", "fiercehealthcare": "Fierce Healthcare", "biopharmadive": "Biopharma Dive", "startupdaily": "Startup Daily",
            "financialtimes": "FT", "wallstreetjournal": "WSJ", "psychadelicalpha": "Psychedelic Alpha", "medcitynews": "MedCity News",
            "thecapitalbrief": "Capital Brief", "medtechdive": "MedTech Dive", "smartcompany": "SmartCompany", "firstworldpharma": "FirstWorld Pharma"}
+SIGNOFF = re.compile(r"^(see you|the armchair analyst$|until (next|tomorrow)|have a (great|good|lovely)|cheers|enjoy (your|the)|thanks for reading|that's all|that’s all)", re.I)
 TAIL_SRC = re.compile(r"\(([^()]{2,40})\)\s*\.?\s*$")
 
 
@@ -39,8 +40,34 @@ def plain(h):
     return P.clean(re.sub(r"<[^>]+>", "", h))
 
 
-def tickers(text):
-    return sorted({P.RENAMES.get(x, x) for x in P.TICK_RE.findall(text)})
+GENERIC = {"Australian", "Clinical", "Genetic", "Control", "Island", "Medical", "Pacific", "Little", "Nova", "Tissue", "Integral",
+           "Resonance", "Singular", "Doctor", "Breathe", "Clever", "Monash", "Epsilon", "Oceania", "Vita", "Paradigm", "Sigma",
+           "Entropy", "Neurotech", "Firebrick", "Atomo", "Talius", "Biome", "Cleo", "Argent", "Regis", "Trajan", "Healius", "Paragon"}
+
+
+def load_names():
+    """(regex, key) for each company: full name, plus a distinctive first word ("Emyria", "Imunexus")."""
+    rows = json.load(open(os.path.join(HERE, "data", "companies.json")))
+    out = []
+    for r in rows:
+        key, name = (r[0] or r[2]), r[1]
+        forms = {name}
+        first = name.split()[0]
+        if len(first) >= 5 and first not in GENERIC and first.isalpha():
+            forms.add(first)
+        for f in forms:
+            out.append((re.compile(r"(?<![\w-])" + re.escape(f) + r"(?![\w-])"), key))
+    return out
+
+
+NAMES = []
+
+
+def tickers(text, names=False):
+    found = {P.RENAMES.get(x, x) for x in P.TICK_RE.findall(text)}
+    if names:
+        found |= {k for rx, k in NAMES if rx.search(text)}
+    return sorted(found)
 
 
 def src_name(txt, url):
@@ -83,6 +110,9 @@ def macro_items(path):
             continue
         if not txt:
             continue
+        if SIGNOFF.match(txt):
+            section, cur = "", None
+            continue
         bt = "".join(x.get_text() for x in b.find_all(["strong", "b"]))
         if len(txt) <= 50 and not b.find("a") and not P.TICK_RE.search(txt) and len(P.clean(bt)) >= 0.9 * len(txt) and not txt.startswith(P.CHAIR):
             section, cur = txt, None
@@ -113,11 +143,12 @@ def macro_items(path):
         out.append(cur)
     for m in out:
         m.pop("_taking", None)
-        m["tickers"] = sorted(set(m["tickers"]) | set(tickers(" ".join(plain(t) for t in m["take_html"]))))
+        m["tickers"] = sorted(set(m["tickers"]) | set(tickers(plain(m["html"]) + " " + " ".join(plain(t) for t in m["take_html"]), names=True)))
     return out
 
 
 def main():
+    NAMES.extend(load_names())
     paths = sorted(glob.glob(os.path.join(P.RAW, "*.html")))
     macro, seen = [], set()
     for p in paths:
@@ -138,7 +169,7 @@ def main():
     items = json.load(open(os.path.join(HERE, "all_items.json")))
     for it in items:
         named = set(it.get("also", []))
-        in_take = set(tickers(" ".join(plain(t) for t in it.get("take_html", []))))
+        in_take = set(tickers(" ".join(plain(t) for t in it.get("take_html", [])), names=True))
         for t in (named | in_take) - {it["ticker"]}:
             add(t, {"date": it["date"], "via": "pulse", "about": it["ticker"], "html": it["html"], "take_html": it.get("take_html", []),
                     "src": "ASX announcement", "url": it["pdf"], "post": it["post"]})

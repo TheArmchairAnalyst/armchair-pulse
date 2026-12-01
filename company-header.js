@@ -55,9 +55,19 @@
 
   function build(meta, data) {
     var items = (data && data.items) || [];
-    var pick = items.some(function (i) { return /pick/i.test(i.disclosure || ""); });
     var md = (meta && meta[key]) || {};
-    var badges = (pick ? '<span class="ch-pick">🪑 Armchair Pick</span>' : "") + (md.type ? '<span class="ch-type">' + esc(md.type) + "</span>" : "");
+    var watch = md.list === "watch";
+    var pick = md.list === "pick" || (!watch && items.some(function (i) { return /pick/i.test(i.disclosure || ""); }));
+    var badges = (pick ? '<span class="ch-pick">\uD83E\uDE91 Armchair Pick</span>' : "") + (watch ? '<span class="ch-watch">\uD83D\uDC40 Watchlist</span>' : "") + (md.type ? '<span class="ch-type">' + esc(md.type) + "</span>" : "");
+    var mm = md.memo, memo = "";
+    if (mm && (mm.pdf || mm.article)) {
+      var art = "https://thearmchairanalyst.com/p/" + mm.article;
+      memo = '<div class="ch-memo">' + (mm.pdf && mm.thumb ? '<a href="' + esc(mm.pdf) + '" target="_blank" rel="noopener"><img src="' + esc(mm.thumb) + '" alt="" loading="lazy"></a>' : "") +
+        '<div><p class="ch-memo-lbl">' + (mm.pdf ? "My investment memo" : (watch ? "Why it's on my watchlist" : "Why I picked it")) + "</p>" +
+        '<p class="ch-memo-name">' + esc(mm.pdf ? (mm.name || "Investment Memo") : mm.title) + "</p>" +
+        '<div class="ch-memo-btns">' + (mm.pdf ? '<a class="ch-btn primary" href="' + esc(mm.pdf) + '" target="_blank" rel="noopener">Download PDF \u2193</a>' : "") +
+        '<a class="ch-btn' + (mm.pdf ? "" : " primary") + '" href="' + esc(art) + '">Read the full write-up \u2192</a></div></div></div>';
+    }
     var el = document.createElement("div");
     el.className = "aa-ch";
     el.innerHTML = "<style>" + CSS + "</style>" +

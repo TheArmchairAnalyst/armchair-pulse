@@ -42,7 +42,16 @@
     ".aa-ch .ch-sub{font-size:16px;color:var(--m);margin:12px 0 0}" +
     ".aa-ch .ch-one{font-size:17px;line-height:1.45;color:var(--m);margin:12px 0 0}" +
     ".aa-ch .ch-tv{border:1px solid var(--b);border-radius:10px;overflow:hidden;min-height:220px}" +
-    "@media(max-width:800px){.aa-ch .ch-card{grid-template-columns:1fr;padding:20px;gap:20px}.aa-ch h1{font-size:34px}.aa-ch .ch-tv{min-height:200px}}";
+    ".aa-ch .ch-watch{background:#E6EEF0;color:var(--p);font-weight:600;font-size:12px;letter-spacing:.04em;text-transform:uppercase;border-radius:5px;padding:5px 9px}" +
+    ".aa-ch .ch-memo{grid-column:1/-1;display:flex;gap:18px;align-items:center;border-top:1px solid var(--b);padding-top:22px}" +
+    ".aa-ch .ch-memo img{flex:0 0 auto;width:96px;height:72px;object-fit:cover;object-position:top;border:1px solid var(--b);border-radius:6px;background:#F7F7F7}" +
+    ".aa-ch .ch-memo-lbl{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--m);margin:0 0 4px}" +
+    ".aa-ch .ch-memo-name{font-family:'PP Right Serif',Georgia,serif;font-size:22px;letter-spacing:-.02em;line-height:1.2;margin:0 0 10px}" +
+    ".aa-ch .ch-memo-btns{display:flex;flex-wrap:wrap;gap:10px}" +
+    ".aa-ch .ch-btn{display:inline-block;font-size:14px;font-weight:600;text-decoration:none;border-radius:8px;padding:9px 14px;border:1px solid var(--p);color:var(--p);background:#fff}" +
+    ".aa-ch .ch-btn.primary{background:var(--p);color:#fff}" +
+    ".aa-ch .ch-btn:hover{opacity:.9}" +
+    "@media(max-width:800px){.aa-ch .ch-card{grid-template-columns:1fr;padding:20px;gap:20px}.aa-ch h1{font-size:34px}.aa-ch .ch-tv{min-height:200px}.aa-ch .ch-memo{align-items:flex-start}.aa-ch .ch-memo img{width:72px;height:56px}.aa-ch .ch-memo-name{font-size:19px}}";
 
   function build(meta, data) {
     var items = (data && data.items) || [];
@@ -59,7 +68,7 @@
       (md.one ? '<p class="ch-one">' + esc(md.one) + "</p>" : "") +
       "</div>" +
       (code ? '<div class="ch-tv"><div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div></div></div>' : "") +
-      "</div>";
+      memo + "</div>";
     return el;
   }
 

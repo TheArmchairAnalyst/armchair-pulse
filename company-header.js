@@ -31,8 +31,11 @@
   var CSS = "" +
     ".aa-ch{--p:#518394;--cream:#EDE6CE;--b:#BCD4D6;--t:#1A1A1A;--m:#1A1A1A99;width:100%;margin:0 0 36px;font-family:Inter,system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--t);text-align:left}" +
     ".aa-ch *{box-sizing:border-box}" +
-    ".aa-ch .ch-card{background:#fff;border:1px solid var(--b);border-radius:14px;padding:28px;display:grid;grid-template-columns:1.15fr 1fr;gap:32px;align-items:center;opacity:0;transform:translateY(8px);transition:opacity .35s ease,transform .35s ease}" +
+    ".aa-ch .ch-card{background:#fff;border:1px solid var(--b);border-radius:14px;padding:28px;display:grid;grid-template-columns:1.15fr 1fr;gap:32px;align-items:center;opacity:0;transform:translateY(14px) scale(.99);transition:opacity .7s cubic-bezier(.22,.61,.36,1),transform .7s cubic-bezier(.22,.61,.36,1)}" +
     ".aa-ch .ch-card.is-in{opacity:1;transform:none}" +
+    ".aa-ch{overflow:hidden;transition:height .6s cubic-bezier(.22,.61,.36,1)}" +
+    ".aa-ch .ch-tv iframe{opacity:0;transition:opacity .6s ease}" +
+    ".aa-ch .ch-tv.is-loaded iframe{opacity:1}" +
     ".aa-ch .ch-card.no-chart{grid-template-columns:1fr}" +
     "@keyframes aaChIn{to{opacity:1;transform:none}}" +
     ".aa-ch .ch-badges{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}" +
@@ -130,11 +133,29 @@
     return box;
   }
 
-  function reveal(el) {
+  function reveal(el, startH) {
     var card = el.querySelector(".ch-card");
-    var go = function () { if (card) card.classList.add("is-in"); };
-    // show the card once its serif font is ready, so the name never swaps fonts in front of the reader
+    // grow smoothly from the space beehiiv's title took to the card's full height, so the page below glides rather than jumps
+    el.style.height = (startH || 0) + "px";
+    var go = function () {
+      if (go.done) return; go.done = true;
+      requestAnimationFrame(function () {
+        el.style.height = el.scrollHeight + "px";
+        if (card) card.classList.add("is-in");
+        setTimeout(function () { el.style.height = "auto"; el.style.overflow = "visible"; }, 700);
+      });
+    };
+    // wait for the serif font so the name never swaps fonts in front of the reader
     try { Promise.race([document.fonts.load("500 52px 'PP Right Serif'"), new Promise(function (r) { setTimeout(r, 700); })]).then(go, go); } catch (e) { go(); }
+    // fade the chart in once TradingView has drawn it
+    var tv = el.querySelector(".ch-tv");
+    if (tv) {
+      var mark = function () { tv.classList.add("is-loaded"); };
+      var hook = function (f) { f.addEventListener("load", function () { setTimeout(mark, 150); }); };
+      var ob = new MutationObserver(function () { var f = tv.querySelector("iframe"); if (f) { hook(f); ob.disconnect(); } });
+      ob.observe(tv, { childList: true, subtree: true });
+      setTimeout(mark, 4000);
+    }
   }
 
   function mount(meta, data) {
@@ -143,10 +164,11 @@
     var root = document.querySelector("[data-aa-pc]");
     if (!box && !root) return false;
     var el = build(meta, data);
+    var startH = box ? box.offsetHeight : 0;
     if (box) { box.parentNode.insertBefore(el, box); box.style.display = "none"; }
     else root.parentNode.insertBefore(el, root);
     chart(el);
-    reveal(el);
+    reveal(el, startH);
     return true;
   }
 

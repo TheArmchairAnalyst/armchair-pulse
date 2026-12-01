@@ -47,7 +47,7 @@
     ".aa-ch .ch-memo img{flex:0 0 auto;width:96px;height:72px;object-fit:cover;object-position:top;border:1px solid var(--b);border-radius:6px;background:#F7F7F7}" +
     ".aa-ch .ch-memo-lbl{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--m);margin:0 0 4px}" +
     ".aa-ch .ch-memo-name{font-family:'PP Right Serif',Georgia,serif;font-size:22px;letter-spacing:-.02em;line-height:1.2;margin:0 0 10px}" +
-    ".aa-ch .ch-memo-btns{display:flex;flex-wrap:wrap;gap:10px}" +
+    ".aa-ch .ch-memo-btns{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0 0}" +
     ".aa-ch .ch-btn{display:inline-block;font-size:14px;font-weight:600;text-decoration:none;border-radius:8px;padding:9px 14px;border:1px solid var(--p);color:var(--p);background:#fff}" +
     ".aa-ch .ch-btn.primary{background:var(--p);color:#fff}" +
     ".aa-ch .ch-btn:hover{opacity:.9}" +
@@ -61,12 +61,10 @@
     var badges = (pick ? '<span class="ch-pick">\uD83E\uDE91 Armchair Pick</span>' : "") + (watch ? '<span class="ch-watch">\uD83D\uDC40 Watchlist</span>' : "") + (md.type ? '<span class="ch-type">' + esc(md.type) + "</span>" : "");
     var mm = md.memo, memo = "";
     if (mm && (mm.pdf || mm.article)) {
-      var art = "https://thearmchairanalyst.com/p/" + mm.article;
-      memo = '<div class="ch-memo">' + (mm.pdf && mm.thumb ? '<a href="' + esc(mm.pdf) + '" target="_blank" rel="noopener"><img src="' + esc(mm.thumb) + '" alt="" loading="lazy"></a>' : "") +
-        '<div><p class="ch-memo-lbl">' + (mm.pdf ? "My investment memo" : (watch ? "Why it's on my watchlist" : "Why I picked it")) + "</p>" +
-        '<p class="ch-memo-name">' + esc(mm.pdf ? (mm.name || "Investment Memo") : mm.title) + "</p>" +
-        '<div class="ch-memo-btns">' + (mm.pdf ? '<a class="ch-btn primary" href="' + esc(mm.pdf) + '" target="_blank" rel="noopener">Download PDF \u2193</a>' : "") +
-        '<a class="ch-btn' + (mm.pdf ? "" : " primary") + '" href="' + esc(art) + '">Read the full write-up \u2192</a></div></div></div>';
+      memo = '<div class="ch-memo-btns">' +
+        (mm.pdf ? '<a class="ch-btn primary" href="' + esc(mm.pdf) + '" target="_blank" rel="noopener">Download Investment Memo</a>' : "") +
+        (mm.article ? '<a class="ch-btn' + (mm.pdf ? "" : " primary") + '" href="https://thearmchairanalyst.com/p/' + esc(mm.article) + '">Launch Article</a>' : "") +
+        "</div>";
     }
     var el = document.createElement("div");
     el.className = "aa-ch";
@@ -76,9 +74,9 @@
       "<h1>" + esc(name) + (code ? ' <span>(ASX: ' + esc(code) + ")</span>" : "") + "</h1>" +
       (md.sub ? '<p class="ch-sub">' + esc(md.sub) + "</p>" : "") +
       (md.one ? '<p class="ch-one">' + esc(md.one) + "</p>" : "") +
-      "</div>" +
+      memo + "</div>" +
       (code ? '<div class="ch-tv"><div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div></div></div>' : "") +
-      memo + "</div>";
+      "</div>";
     return el;
   }
 

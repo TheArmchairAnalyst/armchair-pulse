@@ -185,7 +185,18 @@
     box.style.width = "100%";
   }
 
+  // company pages also get the header (company-header.js in this repo)
+  function loadCompanyHeader() {
+    if (!/^\/t\/[^/]+/.test(location.pathname)) return;
+    var U = "https://raw.githubusercontent.com/TheArmchairAnalyst/armchair-pulse/main/company-header.js";
+    var B = "https://cdn.jsdelivr.net/gh/TheArmchairAnalyst/armchair-pulse@main/company-header.js";
+    fetch(U).then(function (r) { if (!r.ok) throw 0; return r.text(); })
+      .then(function (t) { var s = document.createElement("script"); s.textContent = t; document.head.appendChild(s); })
+      .catch(function () { var s = document.createElement("script"); s.src = B; document.head.appendChild(s); });
+  }
+
   function start() {
+    loadCompanyHeader();
     var st = document.createElement("style"); st.textContent = CSS; document.head.appendChild(st);
     load();
     var tries = 0;

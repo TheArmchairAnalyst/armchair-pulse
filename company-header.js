@@ -31,7 +31,8 @@
   var CSS = "" +
     ".aa-ch{--p:#518394;--cream:#EDE6CE;--b:#BCD4D6;--t:#1A1A1A;--m:#1A1A1A99;width:100%;margin:0 0 36px;font-family:Inter,system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--t);text-align:left}" +
     ".aa-ch *{box-sizing:border-box}" +
-    ".aa-ch .ch-card{background:#fff;border:1px solid var(--b);border-radius:14px;padding:28px;display:grid;grid-template-columns:1.15fr 1fr;gap:32px;align-items:center;opacity:0;transform:translateY(12px);animation:aaChIn .6s ease forwards}" +
+    ".aa-ch .ch-card{background:#fff;border:1px solid var(--b);border-radius:14px;padding:28px;display:grid;grid-template-columns:1.15fr 1fr;gap:32px;align-items:center;opacity:0;transform:translateY(8px);transition:opacity .35s ease,transform .35s ease}" +
+    ".aa-ch .ch-card.is-in{opacity:1;transform:none}" +
     ".aa-ch .ch-card.no-chart{grid-template-columns:1fr}" +
     "@keyframes aaChIn{to{opacity:1;transform:none}}" +
     ".aa-ch .ch-badges{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}" +
@@ -104,36 +105,60 @@
     return null;
   }
 
-  function mount(meta, data) {
+  function addHeading() {
     var root = document.querySelector("[data-aa-pc]");
-    if (!root || document.querySelector(".aa-ch")) return !!root;
-    var el = build(meta, data);
-    root.parentNode.insertBefore(el, root);
-    chart(el);
-    // heading for the Articles + Pulse Checks timeline
+    if (!root) return false;
     if (!root.querySelector(".ch-tl")) {
       var hd = document.createElement("h2");
       hd.className = "ch-tl";
       hd.textContent = "My Coverage";
       hd.style.cssText = "font-family:'PP Right Serif',Georgia,serif;font-weight:500;letter-spacing:-.03em;font-size:34px;line-height:1.1;margin:0 0 16px;color:#1A1A1A;text-align:left";
-      root.insertBefore(hd, root.firstChild.nextSibling && root.querySelector(".pc-head") ? root.querySelector(".pc-head") : root.firstChild);
+      root.insertBefore(hd, root.querySelector(".pc-head") || root.firstChild);
     }
-    // hide beehiiv's plain title block now that ours is in place
+    return true;
+  }
+
+  // where the card goes: in place of beehiiv's own title block (shown at once, no waiting for the timeline)
+  function titleBox() {
     var t = nativeTitle();
-    if (t) {
-      var box = t;
-      while (box.parentElement && !box.parentElement.contains(el)) box = box.parentElement;
-      if (box && !box.contains(el)) box.style.display = "none";
-    }
+    if (!t) return null;
+    var stop = document.querySelector("[data-aa-pc]") || document.querySelector('iframe[srcdoc*="data-aa-pc"]');
+    var box = t;
+    if (stop) { while (box.parentElement && !box.parentElement.contains(stop)) box = box.parentElement; }
+    else { for (var i = 0; i < 3 && box.parentElement; i++) box = box.parentElement; }
+    return box;
+  }
+
+  function reveal(el) {
+    var card = el.querySelector(".ch-card");
+    var go = function () { if (card) card.classList.add("is-in"); };
+    // show the card once its serif font is ready, so the name never swaps fonts in front of the reader
+    try { Promise.race([document.fonts.load("500 52px 'PP Right Serif'"), new Promise(function (r) { setTimeout(r, 700); })]).then(go, go); } catch (e) { go(); }
+  }
+
+  function mount(meta, data) {
+    if (document.querySelector(".aa-ch")) return true;
+    var box = titleBox();
+    var root = document.querySelector("[data-aa-pc]");
+    if (!box && !root) return false;
+    var el = build(meta, data);
+    if (box) { box.parentNode.insertBefore(el, box); box.style.display = "none"; }
+    else root.parentNode.insertBefore(el, root);
+    chart(el);
+    reveal(el);
     return true;
   }
 
   Promise.all([getJSON("meta.json"), getJSON("c/" + key + ".json")]).then(function (r) {
     var meta = r[0], data = r[1];
-    if (!data) return; // no database entry: leave beehiiv's page as it is
-    if (mount(meta, data)) return;
-    var tries = 0;
-    var obs = new MutationObserver(function () { if (mount(meta, data) || ++tries > 400) obs.disconnect(); });
+    if (!data) { var t = nativeTitle(); if (t) t.style.color = "#1A1A1A"; return; } // no database entry: leave beehiiv's page as it is
+    var done = mount(meta, data), head = addHeading();
+    if (done && head) return;
+    var obs = new MutationObserver(function () {
+      if (!done) done = mount(meta, data);
+      if (!head) head = addHeading();
+      if (done && head) obs.disconnect();
+    });
     obs.observe(document.body, { childList: true, subtree: true });
     setTimeout(function () { obs.disconnect(); }, 15000);
   });

@@ -187,7 +187,8 @@
 
   // company pages also get the header (company-header.js in this repo)
   function loadCompanyHeader() {
-    if (!/^\/t\/[^/]+/.test(location.pathname)) return;
+    if (!/^\/t\/[^/]+/.test(location.pathname) || window.__aaHeaderLoad) return;
+    window.__aaHeaderLoad = 1;
     var U = "https://raw.githubusercontent.com/TheArmchairAnalyst/armchair-pulse/main/company-header.js";
     var B = "https://cdn.jsdelivr.net/gh/TheArmchairAnalyst/armchair-pulse@main/company-header.js";
     fetch(U).then(function (r) { if (!r.ok) throw 0; return r.text(); })

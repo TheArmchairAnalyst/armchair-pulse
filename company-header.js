@@ -54,7 +54,8 @@
     ".aa-ch .ch-btn{display:inline-block;font-size:14px;font-weight:600;text-decoration:none;border-radius:8px;padding:9px 14px;border:1px solid var(--p);color:var(--p);background:#fff}" +
     ".aa-ch .ch-btn.primary{background:var(--p);color:#fff}" +
     ".aa-ch .ch-btn:hover{opacity:.9}" +
-    ".aa-pc .pc-kind,.aa-pc .pc-disc{display:none!important}" + // timeline labels hidden for now
+    ".aa-pc .pc-meta{flex-direction:column;align-items:flex-start;gap:6px}" + // labels sit under the date
+    ".aa-pc .pc-labels{display:flex;flex-wrap:wrap;gap:6px}" +
     "@media(max-width:800px){.aa-ch .ch-card{grid-template-columns:1fr;padding:20px;gap:20px}.aa-ch h1{font-size:34px}.aa-ch .ch-tv{min-height:200px}.aa-ch .ch-memo{align-items:flex-start}.aa-ch .ch-memo img{width:72px;height:56px}.aa-ch .ch-memo-name{font-size:19px}}";
 
   function build(meta, data) {
@@ -149,6 +150,21 @@
     reveal(el);
     return true;
   }
+
+  // timeline: move each item's labels onto their own line under the date
+  function stackLabels() {
+    document.querySelectorAll(".aa-pc .pc-meta:not([data-st])").forEach(function (m) {
+      m.setAttribute("data-st", "1");
+      var labels = m.querySelectorAll(".pc-kind,.pc-disc");
+      if (!labels.length) return;
+      var w = document.createElement("span");
+      w.className = "pc-labels";
+      labels.forEach(function (l) { w.appendChild(l); });
+      m.appendChild(w);
+    });
+  }
+  stackLabels();
+  new MutationObserver(stackLabels).observe(document.body, { childList: true, subtree: true });
 
   Promise.all([getJSON("meta.json"), getJSON("c/" + key + ".json")]).then(function (r) {
     var meta = r[0], data = r[1];

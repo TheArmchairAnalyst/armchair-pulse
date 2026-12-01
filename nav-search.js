@@ -46,11 +46,13 @@
     i = i || 0;
     if (i >= LIST_URLS.length) return;
     fetch(LIST_URLS[i]).then(function (r) { if (!r.ok) throw 0; return r.json(); })
-      .then(function (rows) { companies = build(rows); })
+      .then(function (rows) { companies = build(rows); linkTickers(); })
       .catch(function () { load(i + 1); });
   }
 
   var CSS = "" +
+    "a.aa-tk{color:inherit!important;text-decoration:underline!important;text-decoration-color:#518394!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px}" +
+    "a.aa-tk:hover{color:#518394!important}" +
     ".aa-ns{position:relative;width:100%;max-width:520px;margin:0 auto;font-family:Inter,system-ui,-apple-system,'Segoe UI',sans-serif;text-align:left}" +
     ".aa-ns *{box-sizing:border-box}" +
     ".aa-ns-field{display:flex;align-items:center;gap:8px;height:42px;padding:0 12px;background:#fff;border:1px solid #BCD4D6;border-radius:8px;transition:border-color .15s,box-shadow .15s}" +
@@ -183,6 +185,37 @@
     var box = makeBox("mobile");
     holder.parentNode.insertBefore(box, holder);
     box.style.width = "100%";
+  }
+
+  // post pages: link the first "(ASX: CODE)" mention of each company to its company page
+  function linkTickers() {
+    if (!/^\/p\//.test(location.pathname)) return;
+    var root = document.getElementById("content-blocks");
+    if (!root) { if ((linkTickers.n = (linkTickers.n || 0) + 1) < 40) setTimeout(linkTickers, 250); return; }
+    var byCode = {};
+    companies.forEach(function (c) { if (c.code) byCode[c.code] = c; });
+    var done = {}, re = /ASX:\s*([A-Z0-9]{2,4})\b/g, nodes = [];
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode: function (n) { return /ASX:/.test(n.nodeValue) && !n.parentElement.closest("a,script,style") ? 1 : 3; }
+    });
+    while (w.nextNode()) nodes.push(w.currentNode);
+    nodes.forEach(function (n) {
+      var text = n.nodeValue, frag = document.createDocumentFragment(), last = 0, m, hit = false;
+      re.lastIndex = 0;
+      while ((m = re.exec(text))) {
+        var c = byCode[m[1]];
+        if (!c || done[m[1]]) continue;
+        done[m[1]] = hit = true;
+        frag.appendChild(document.createTextNode(text.slice(last, m.index)));
+        var a = document.createElement("a");
+        a.href = c.url; a.className = "aa-tk"; a.textContent = m[0]; a.title = c.name + " on The Armchair Analyst";
+        frag.appendChild(a);
+        last = m.index + m[0].length;
+      }
+      if (!hit) return;
+      frag.appendChild(document.createTextNode(text.slice(last)));
+      n.parentNode.replaceChild(frag, n);
+    });
   }
 
   // company pages also get the header (company-header.js in this repo)

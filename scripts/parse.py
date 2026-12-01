@@ -53,7 +53,7 @@ def inline_html(el):
     return s
 
 
-SRC_LINK = re.compile(r"announcements\.asx\.com\.au|asx\.com\.au/asxpdf|marketindex\.com\.au/asx/[a-z0-9]+/announcements|cdn-api\.markitdigital\.com")
+SRC_LINK = re.compile(r"announcements\.asx\.com\.au|asx\.com\.au/asxpdf|asx\.com\.au/asx/v2/statistics|marketindex\.com\.au/asx/[a-z0-9]+/announcements|cdn-api\.markitdigital\.com")
 CODE_RE = re.compile(r"^[A-Z0-9]{2,4}$")
 TAIL_RE = re.compile(r"(?:<b>)?\s*\(\s*(?:</?b>\s*)*<a [^>]+>[^<]*(?:<[^>]+>[^<]*)*?</a>(?P<rest>(?:(?!\().)*?)\)\s*(?:</b>)?\s*\.?\s*(?:</b>)?\s*$")
 

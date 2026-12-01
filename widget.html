@@ -11,6 +11,7 @@
 .aa-pc .pc-item{position:relative;padding:0 0 28px 24px}
 .aa-pc .pc-item:before{content:"";position:absolute;left:-7px;top:4px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:2px solid var(--p)}
 .aa-pc .pc-item.is-art:before{background:var(--p)}
+.aa-pc .pc-item.is-mn:before{background:#EDE6CE}
 .aa-pc .pc-meta{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--p);margin:0 0 8px}
 .aa-pc .pc-kind{font-size:11px;letter-spacing:.04em;border-radius:4px;padding:2px 6px;background:#fff;border:1px solid var(--b);color:var(--m)}
 .aa-pc .pc-disc{font-size:11px;letter-spacing:.04em;background:var(--cream);color:var(--t);border-radius:4px;padding:2px 6px}
@@ -39,7 +40,7 @@
 .aa-pc .pc-art-body{padding:12px 14px}.aa-pc .pc-art-title{font-size:20px}.aa-pc .pc-text{font-size:15px}.aa-pc .pc-take{font-size:14px}}
 </style>
 <div class="pc-head">
-  <div class="pc-tabs" role="tablist" aria-label="Filter timeline"><button type="button" role="tab" class="on" data-f="all">All</button><button type="button" role="tab" data-f="art">Articles</button><button type="button" role="tab" data-f="pc">Pulse Checks</button></div>
+  <div class="pc-tabs" role="tablist" aria-label="Filter timeline"><button type="button" role="tab" class="on" data-f="all">All</button><button type="button" role="tab" data-f="art">Articles</button><button type="button" role="tab" data-f="pc">Pulse Checks</button><button type="button" role="tab" data-f="mn">Mentions</button></div>
 </div>
 <ol class="pc-list"></ol>
 <div class="pc-sentinel" aria-hidden="true"></div>
@@ -74,27 +75,29 @@ function init(root){
     getJSON(DATA_URL.replace("{T}",T)).catch(function(){return getJSON(BACKUP_URL.replace("{T}",T));}).catch(function(){return null;});
   load.then(function(d){
     if(!d)return;
-    var pcs=(d.items||[]).map(function(i){i.k="pc";return i;}),arts=(d.articles||[]).map(function(a){a.k="art";return a;});
-    if(!pcs.length&&!arts.length)return;
-    var all=pcs.concat(arts).sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:(a.k==="art"?-1:1);});
+    var pcs=(d.items||[]).map(function(i){i.k="pc";return i;}),arts=(d.articles||[]).map(function(a){a.k="art";return a;}),mns=(d.mentions||[]).map(function(m){m.k="mn";return m;});
+    if(!pcs.length&&!arts.length&&!mns.length)return;
+    var all=pcs.concat(arts,mns).sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:(a.k==="art"?-1:1);});
     var list=root.querySelector(".pc-list"),sentinel=root.querySelector(".pc-sentinel"),tabs=root.querySelectorAll(".pc-tabs button");
-    var counts={all:all.length,art:arts.length,pc:pcs.length};
+    var counts={all:all.length,art:arts.length,pc:pcs.length,mn:mns.length};
     tabs.forEach(function(b){if(!counts[b.getAttribute("data-f")])b.style.display="none";});
-    if(!arts.length||!pcs.length)root.querySelector(".pc-tabs").style.display="none";
+    if([arts.length,pcs.length,mns.length].filter(Boolean).length<2)root.querySelector(".pc-tabs").style.display="none";
     var mode="all",shown=0,done=false;
     function rows(){return mode==="all"?all:all.filter(function(x){return x.k===mode;});}
     function artItem(a){
       return '<li class="pc-item is-art"><p class="pc-meta">'+esc(fmt(a.date))+'<span class="pc-kind">Article</span></p><a class="pc-art" href="'+esc(SITE+a.post)+'" target="_top">'+(a.img?'<img src="'+esc(a.img)+'" alt="" loading="lazy">':"")+'<div class="pc-art-body"><h3 class="pc-art-title">'+esc(a.title)+"</h3>"+(a.hook?'<p class="pc-art-hook">'+esc(a.hook)+"</p>":"")+(a.rt?'<p class="pc-art-rt">'+a.rt+" min read</p>":"")+"</div></a></li>";
     }
     function pcItem(i){
-      var disc=i.disclosure&&/pick/i.test(i.disclosure)?'<span class="pc-disc">Armchair Pick</span>':"";
+      var disc=i.k!=="mn"&&i.disclosure&&/pick/i.test(i.disclosure)?'<span class="pc-disc">Armchair Pick</span>':"";
       var t=i.take_html||[],take="";
       if(t.length){
         var long=t.length>3||t.join("").length>420;
         take='<div class="pc-take'+(long?" is-clamped":"")+'"><span class="pc-take-lbl">🪑 My take</span>'+t.map(function(p,k){return "<p"+(long&&k>=2?' class="pc-extra"':"")+">"+p+"</p>";}).join("")+(long?'<button type="button" class="pc-rm">Read more</button>':"")+"</div>";
       }
-      var links='<div class="pc-links"><a href="'+esc(i.pdf)+'" target="_blank" rel="noopener">ASX announcement ↗</a></div>';
-      return '<li class="pc-item"><p class="pc-meta">'+esc(fmt(i.date))+'<span class="pc-kind">'+esc(i.cat||"Pulse Check")+'</span>'+disc+'</p><p class="pc-text">'+i.html+"</p>"+take+links+"</li>";
+      var mn=i.k==="mn",url=mn?i.url:i.pdf,lbl=mn?(i.via==="news"?"Source: "+i.src:"ASX announcement"):"ASX announcement";
+      var links='<div class="pc-links"><a href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(lbl)+' ↗</a></div>';
+      var kind=mn?(i.via==="news"?"Macro News":"Mentioned"):(i.cat||"Pulse Check");
+      return '<li class="pc-item'+(mn?" is-mn":"")+'"><p class="pc-meta">'+esc(fmt(i.date))+'<span class="pc-kind">'+esc(kind)+'</span>'+disc+'</p><p class="pc-text">'+i.html+"</p>"+take+links+"</li>";
     }
     function render(reset){
       var r=rows();if(reset){list.innerHTML="";shown=0;}

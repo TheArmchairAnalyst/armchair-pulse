@@ -137,11 +137,24 @@
   function titleBox() {
     var t = nativeTitle();
     if (!t) return null;
-    var stop = document.querySelector("[data-aa-pc]") || document.querySelector('iframe[srcdoc*="data-aa-pc"]');
+    // the block that sits directly in the page section's column (beehiiv's tag header container)
     var box = t;
+    while (box.parentElement && box.parentElement.parentElement && box.parentElement.parentElement.tagName !== "SECTION") box = box.parentElement;
+    if (box.parentElement && box.parentElement.parentElement) return box;
+    var stop = document.querySelector("[data-aa-pc]") || document.querySelector('iframe[srcdoc*="data-aa-pc"]');
+    box = t;
     if (stop) { while (box.parentElement && !box.parentElement.contains(stop)) box = box.parentElement; }
     else { for (var i = 0; i < 3 && box.parentElement; i++) box = box.parentElement; }
     return box;
+  }
+
+  // if the timeline landed outside the page section (loader ran after beehiiv re-rendered), put it back under the header
+  function placeTimeline() {
+    var root = document.querySelector("[data-aa-pc]");
+    if (!root || root.closest("section")) return;
+    var ch = document.querySelector(".aa-ch");
+    var box = ch ? ch.nextElementSibling : titleBox();
+    if (box && box.parentNode) box.parentNode.insertBefore(root, box.nextSibling);
   }
 
   function reveal(el, startH) {
@@ -180,6 +193,7 @@
     else root.parentNode.insertBefore(el, root);
     chart(el);
     reveal(el, startH);
+    placeTimeline();
     return true;
   }
 
@@ -202,6 +216,7 @@
       var root = document.querySelector("[data-aa-pc]");
       if (!root || hooked) return !!root;
       hooked = true;
+      placeTimeline();
       annByDate(root);
       new MutationObserver(function () { annByDate(root); }).observe(root, { childList: true, subtree: true });
       return true;

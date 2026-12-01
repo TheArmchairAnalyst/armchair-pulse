@@ -4,17 +4,21 @@ Article -> company comes from the post's Beehiiv content tags (ticker = the tag 
 "-asx-XXX" ending). Title, date, image, read time and a one-line hook come from the
 downloaded post page.
 """
-import os, re, json, glob
+import os, re, json, glob, urllib.request, concurrent.futures as cf
 from bs4 import BeautifulSoup
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 RAW = os.path.join(HERE, "raw")
 C = os.path.join(HERE, "data", "c")
 RENAMES = {"BXN": "BLS", "NSB": "MSX", "LTR": "LTP"}
+SLUG_TICKER = {"ebr-systems": "EBR"}   # company tags whose slug has no "-asx-XXX" ending
+BASE = "https://thearmchairanalyst.com"
 BOILER = ("good morning", "welcome to today", "subscribed to", "view image", "hey armchair", "morning armchair", "disclosure", "this information is general", "general advice", "note:", "share this", "forward this")
 
 
 def tag_ticker(slug):
+    if slug in SLUG_TICKER:
+        return SLUG_TICKER[slug]
     m = re.search(r"asx-+([a-z0-9]{2,4})-*$", slug)
     if not m:
         return None
@@ -22,13 +26,28 @@ def tag_ticker(slug):
     return RENAMES.get(t, t)
 
 
+def get(url):
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 ArmchairPulseBot"})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        return r.read().decode("utf-8", "replace")
+
+
 def post_tags():
-    """slug -> [tag slugs], from the saved list_posts exports plus tags.json overrides."""
+    """post slug -> [company tag slugs], read from each company tag page on the live site."""
+    sm = get(BASE + "/sitemap.xml")
+    tags = sorted({u.rstrip("/").split("/t/")[-1] for u in re.findall(r"<loc>([^<]+)</loc>", sm) if "/t/" in u})
+    if not tags:  # fall back to the tags index page
+        tags = sorted(set(re.findall(r'href="/t/([^"?#]+)"', get(BASE + "/tags"))))
     out = {}
-    for f in glob.glob(os.path.join(HERE, "posts_*.json")):
-        for p in json.load(open(f)):
-            if p.get("status") == "published":
-                out[p["slug"]] = [t["slug"] for t in p.get("content_tags", [])]
+    def crawl(tag):
+        try:
+            return tag, sorted(set(re.findall(r"/p/([a-z0-9\-]+)", get(BASE + "/t/" + tag))))
+        except Exception:
+            return tag, []
+    with cf.ThreadPoolExecutor(6) as ex:
+        for tag, posts in ex.map(crawl, [t for t in tags if tag_ticker(t) or t in SLUG_TICKER]):
+            for p in posts:
+                out.setdefault(p, []).append(tag)
     return out
 
 

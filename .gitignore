@@ -1,0 +1,4 @@
+scripts/raw/
+scripts/data/
+scripts/all_items.json
+__pycache__/

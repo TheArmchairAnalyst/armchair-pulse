@@ -164,6 +164,9 @@ def parse_post(path):
 
 def load_known():
     """Company names from the site search widget, keyed by ticker."""
+    p = os.path.join(HERE, "names.json")
+    if os.path.exists(p):
+        return json.load(open(p))
     known = {}
     p = os.path.join(HERE, "..", "company-search.html")
     if os.path.exists(p):

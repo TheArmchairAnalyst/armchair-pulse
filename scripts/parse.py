@@ -113,6 +113,11 @@ def parse_post(path):
         txt = clean(b.get_text())
         if not txt:
             continue
+        bt = "".join(x.get_text() for x in b.find_all(["strong", "b"]))
+        if len(txt) <= 50 and not b.find("a") and not TICK_RE.search(txt) and len(clean(bt)) >= 0.9 * len(txt) and not txt.startswith(CHAIR):
+            section = txt          # bold one-line paragraph used as a section label (e.g. "The Pulse Check")
+            cur = None
+            continue
         if txt.startswith(CHAIR):
             if cur:
                 cur["_taking"] = True
@@ -159,7 +164,25 @@ def parse_post(path):
         cur = None
     for it in items:
         it.pop("_taking", None)
+        it["cat"] = category(it["section"])
     return title, date, items
+
+
+CATS = [
+    (r"cash injection", "Cash Injection"),
+    (r"report card", "Report Card"),
+    (r"m&a|big pharma wants a wife", "M&A"),
+    (r"under the microscope", "Under the Microscope"),
+    (r"big mover", "The Big Mover"),
+]
+
+
+def category(section):
+    s = section.lower()
+    for pat, label in CATS:
+        if re.search(pat, s):
+            return label
+    return "Pulse Check"
 
 
 def load_known():

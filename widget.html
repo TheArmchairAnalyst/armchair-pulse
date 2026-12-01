@@ -94,7 +94,7 @@ function init(root){
         take='<div class="pc-take'+(long?" is-clamped":"")+'"><span class="pc-take-lbl">🪑 My take</span>'+t.map(function(p,k){return "<p"+(long&&k>=2?' class="pc-extra"':"")+">"+p+"</p>";}).join("")+(long?'<button type="button" class="pc-rm">Read more</button>':"")+"</div>";
       }
       var links='<div class="pc-links"><a href="'+esc(i.pdf)+'" target="_blank" rel="noopener">ASX announcement ↗</a></div>';
-      return '<li class="pc-item"><p class="pc-meta">'+esc(fmt(i.date))+'<span class="pc-kind">Pulse Check</span>'+disc+'</p><p class="pc-text">'+i.html+"</p>"+take+links+"</li>";
+      return '<li class="pc-item"><p class="pc-meta">'+esc(fmt(i.date))+'<span class="pc-kind">'+esc(i.cat||"Pulse Check")+'</span>'+disc+'</p><p class="pc-text">'+i.html+"</p>"+take+links+"</li>";
     }
     function render(reset){
       var r=rows();if(reset){list.innerHTML="";shown=0;}

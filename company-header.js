@@ -57,14 +57,11 @@
     ".aa-ch .ch-btn{display:inline-block;font-size:14px;font-weight:600;text-decoration:none;border-radius:8px;padding:9px 14px;border:1px solid var(--p);color:var(--p);background:#fff}" +
     ".aa-ch .ch-btn.primary{background:var(--p);color:#fff}" +
     ".aa-ch .ch-btn:hover{opacity:.9}" +
-    // Armchair Picks: Cream card with Charcoal text (approved colourway, brand guidelines p.11-12)
-    ".aa-ch.is-pick .ch-card{background:#EDE6CE;border-color:#EDE6CE}" +
-    ".aa-ch.is-pick .ch-one{color:rgba(26,26,26,.75)}" +
-    ".aa-ch.is-pick .ch-pick{background:#1A1A1A;color:#EDE6CE}" +
-    ".aa-ch.is-pick .ch-tag{background:transparent;border-color:rgba(26,26,26,.25)}" +
-    ".aa-ch.is-pick .ch-tv{border-color:rgba(26,26,26,.12)}" +
-    ".aa-ch.is-pick .ch-btn{background:transparent;border-color:#1A1A1A;color:#1A1A1A}" +
-    ".aa-ch.is-pick .ch-btn.primary{background:#1A1A1A;color:#EDE6CE}" +
+    // Armchair Picks: white card with a cream ribbon across the top (replaces the small badge)
+    ".aa-ch .ch-ribbon{grid-column:1/-1;margin:-28px -28px -8px;padding:11px 28px;background:#EDE6CE;border-radius:13px 13px 0 0;display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#1A1A1A}" +
+    ".aa-ch .ch-ribbon em{font-style:normal;font-weight:600;color:rgba(26,26,26,.6)}" +
+    ".aa-ch.is-pick .ch-card{border-color:#E0D7BA}" +
+    "@media(max-width:800px){.aa-ch .ch-ribbon{margin:-20px -20px -4px;padding:10px 20px}}" +
     ".aa-pc .pc-kind,.aa-pc .pc-disc{display:none!important}" + // timeline labels hidden for now
     ".aa-pc .pc-ann-row{margin:8px 0 12px;font-size:13px}" + // ASX announcement link between the announcement text and My Take
     ".aa-pc .pc-ann{color:#6B6B6B;text-decoration:none;border-bottom:1px solid #DDD}" +
@@ -77,7 +74,8 @@
     var md = (meta && meta[key]) || {};
     var watch = md.list === "watch";
     var pick = md.list === "pick" || (!watch && items.some(function (i) { return /pick/i.test(i.disclosure || ""); }));
-    var badges = (pick ? '<span class="ch-pick">\uD83E\uDE91 Armchair Pick</span>' : "") + (watch ? '<span class="ch-watch">\uD83D\uDC40 Watchlist</span>' : "");
+    var ribbon = pick ? '<div class="ch-ribbon"><span>\uD83E\uDE91 Armchair Pick</span><em>High conviction</em></div>' : "";
+    var badges = (watch ? '<span class="ch-watch">\uD83D\uDC40 Watchlist</span>' : "");
     var tags = (md.type ? '<span class="ch-type">' + esc(md.type) + "</span>" : "") +
       (md.sub ? md.sub.split(",").map(function (x) { return x.trim() ? '<span class="ch-tag">' + esc(x.trim()) + "</span>" : ""; }).join("") : "");
     var mm = md.memo, memo = "";
@@ -90,7 +88,7 @@
     var el = document.createElement("div");
     el.className = "aa-ch" + (pick ? " is-pick" : "");
     el.innerHTML = "<style>" + CSS + "</style>" +
-      '<div class="ch-card' + (code ? "" : " no-chart") + '"><div>' +
+      '<div class="ch-card' + (code ? "" : " no-chart") + '">' + ribbon + '<div>' +
       (badges ? '<div class="ch-badges">' + badges + "</div>" : "") +
       "<h1>" + esc(name) + (code ? ' <span>(ASX: ' + esc(code) + ")</span>" : "") + "</h1>" +
       (tags ? '<div class="ch-badges ch-tags">' + tags + "</div>" : "") +

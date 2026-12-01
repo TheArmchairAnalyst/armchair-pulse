@@ -110,6 +110,14 @@
     var el = build(meta, data);
     root.parentNode.insertBefore(el, root);
     chart(el);
+    // heading for the Articles + Pulse Checks timeline
+    if (!root.querySelector(".ch-tl")) {
+      var hd = document.createElement("h2");
+      hd.className = "ch-tl";
+      hd.textContent = "My Coverage";
+      hd.style.cssText = "font-family:'PP Right Serif',Georgia,serif;font-weight:500;letter-spacing:-.03em;font-size:34px;line-height:1.1;margin:0 0 16px;color:#1A1A1A;text-align:left";
+      root.insertBefore(hd, root.firstChild.nextSibling && root.querySelector(".pc-head") ? root.querySelector(".pc-head") : root.firstChild);
+    }
     // hide beehiiv's plain title block now that ours is in place
     var t = nativeTitle();
     if (t) {

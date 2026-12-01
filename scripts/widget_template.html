@@ -87,7 +87,7 @@ function init(root){
       return '<li class="pc-item is-art"><p class="pc-meta">'+esc(fmt(a.date))+'<span class="pc-kind">Article</span></p><a class="pc-art" href="'+esc(SITE+a.post)+'" target="_top">'+(a.img?'<img src="'+esc(a.img)+'" alt="" loading="lazy">':"")+'<div class="pc-art-body"><h3 class="pc-art-title">'+esc(a.title)+"</h3>"+(a.hook?'<p class="pc-art-hook">'+esc(a.hook)+"</p>":"")+(a.rt?'<p class="pc-art-rt">'+a.rt+" min read</p>":"")+"</div></a></li>";
     }
     function pcItem(i){
-      var disc=i.disclosure&&/held|pick/i.test(i.disclosure)?'<span class="pc-disc">'+esc(/pick/i.test(i.disclosure)?"Armchair Pick":"Held")+"</span>":"";
+      var disc=i.disclosure&&/pick/i.test(i.disclosure)?'<span class="pc-disc">Armchair Pick</span>':"";
       var t=i.take_html||[],take="";
       if(t.length){
         var long=t.length>3||t.join("").length>420;

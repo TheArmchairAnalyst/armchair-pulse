@@ -150,7 +150,8 @@ def parse_post(path):
                 "html": body,
                 "pdf": link["href"],
                 "take_html": [],
-                "disclosure": disclosure,
+                "disclosure": disclosure if re.search(r"pick", disclosure, re.I) else "",  # only Armchair Picks get a badge
+                "held": bool(re.search(r"held", disclosure, re.I)),
                 "also": also,
                 "section": section,
                 "post": slug,

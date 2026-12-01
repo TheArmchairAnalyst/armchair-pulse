@@ -54,6 +54,7 @@
     ".aa-ch .ch-btn{display:inline-block;font-size:14px;font-weight:600;text-decoration:none;border-radius:8px;padding:9px 14px;border:1px solid var(--p);color:var(--p);background:#fff}" +
     ".aa-ch .ch-btn.primary{background:var(--p);color:#fff}" +
     ".aa-ch .ch-btn:hover{opacity:.9}" +
+    ".aa-pc .pc-kind,.aa-pc .pc-disc{display:none!important}" + // timeline labels hidden for now
     "@media(max-width:800px){.aa-ch .ch-card{grid-template-columns:1fr;padding:20px;gap:20px}.aa-ch h1{font-size:34px}.aa-ch .ch-tv{min-height:200px}.aa-ch .ch-memo{align-items:flex-start}.aa-ch .ch-memo img{width:72px;height:56px}.aa-ch .ch-memo-name{font-size:19px}}";
 
   function build(meta, data) {

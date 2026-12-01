@@ -26,7 +26,7 @@ DOMAINS = {"afr.com": "AFR", "statnews.com": "STAT", "fiercepharma.com": "Fierce
            "ft.com": "FT", "cnbc.com": "CNBC", "marketindex.com.au": "Market Index", "livewiremarkets.com": "Livewire",
            "biopharmadive.com": "Biopharma Dive", "linkedin.com": "LinkedIn", "medium.com": "Medium", "x.com": "X", "twitter.com": "X",
            "nextinvestors.com": "Next Investors", "endpoints.news": "Endpoints", "prnewswire.com": "PR Newswire", "globenewswire.com": "GlobeNewswire",
-           "theguardian.com": "The Guardian", "lnkd.in": "LinkedIn", "csl.com": "CSL", "forbes.com": "Forbes", "capitalbrief.com": "Capital Brief", "oncnursingnews.com": "Oncology Nursing News"}
+           "theguardian.com": "The Guardian", "lnkd.in": "LinkedIn", "csl.com": "CSL", "compasspathways.com": "Compass Pathways", "emyria.com": "Emyria", "forbes.com": "Forbes", "capitalbrief.com": "Capital Brief", "oncnursingnews.com": "Oncology Nursing News"}
 SRC_FIX = {"fiercebiotech": "Fierce Biotech", "fiercepharma": "Fierce Pharma", "biospace": "BioSpace", "biocentury": "BioCentury",
            "statnews": "STAT", "stat": "STAT", "endpointsnews": "Endpoints", "endpoints": "Endpoints",
            "fierecepharma": "Fierce Pharma", "fiercehealthcare": "Fierce Healthcare", "biopharmadive": "Biopharma Dive", "startupdaily": "Startup Daily",
@@ -83,9 +83,16 @@ def src_name(txt, url):
     return labels[-1].replace("-", " ").title() if labels else "Source"
 
 
+TAIL_LINK = re.compile(r"\s*(?:<b>\s*)?\((?:(?!\().)*?<a [^>]+>.*?</a>(?:(?!\().)*?\)\s*\.?\s*(?:</b>\s*)*$", re.S)
+
+
 def strip_tail_src(h, src):
     """Drop the trailing "(AFR)" source label - the card shows it on the link instead."""
-    return re.sub(r"\s*\(\s*(?:<[^>]+>\s*)*" + re.escape(src) + r"(?:\s*</[^>]+>)*\s*\)\s*\.?\s*$", "", h).strip()
+    h2 = TAIL_LINK.sub("", h).strip()
+    if h2 == h:
+        h2 = re.sub(r"\s*\(\s*(?:<[^>]+>\s*)*" + re.escape(src) + r"(?:\s*</[^>]+>)*\s*\)\s*\.?\s*$", "", h).strip()
+    h2 = re.sub(r"(<b>\s*)+$", "", h2).rstrip()
+    return h2 if len(plain(h2)) >= 20 else h
 
 
 def macro_items(path):

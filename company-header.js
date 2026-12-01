@@ -29,7 +29,7 @@
   var name = display.replace(/\s*\(\s*ASX\s*:.*$/i, "").trim() || display;
 
   var CSS = "" +
-    ".aa-ch{--p:#518394;--cream:#EDE6CE;--b:#BCD4D6;--t:#1A1A1A;--m:#1A1A1A99;width:100%;margin:0 0 36px;font-family:Inter,system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--t);text-align:left}" +
+    ".aa-ch{--p:#518394;--cream:#EDE6CE;--b:#BCD4D6;--t:#1A1A1A;--m:#1A1A1A99;width:100%;margin:0;font-family:Inter,system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--t);text-align:left}" +
     ".aa-ch *{box-sizing:border-box}" +
     ".aa-ch .ch-card{background:#fff;border:1px solid var(--b);border-radius:14px;padding:28px;display:grid;grid-template-columns:1.15fr 1fr;gap:32px;align-items:center;opacity:0;transform:translateY(14px) scale(.99);transition:opacity .7s cubic-bezier(.22,.61,.36,1),transform .7s cubic-bezier(.22,.61,.36,1)}" +
     ".aa-ch .ch-card.is-in{opacity:1;transform:none}" +

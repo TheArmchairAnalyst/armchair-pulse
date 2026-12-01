@@ -60,7 +60,7 @@ function ticker(){
   var m=String(window.location.pathname).match(/\/t\/([^/?#]+)/),slug=m?decodeURIComponent(m[1]):"";
   var MAP={"ebr-systems":"EBR"};if(MAP[slug])return MAP[slug];
   var s=slug.match(/asx-+([a-z0-9]{2,4})-*$/i);if(s)return s[1].toUpperCase();
-  var h=document.querySelector("h1")||document.querySelector("h2");var t=(h?h.textContent:"").match(/\(ASX:\s*([A-Z0-9]{2,4})\)/);return t?t[1]:"";
+  return slug;
 }
 function hideFeed(){
   var f=document.querySelector('[data-node-id="'+FEED_ID+'"]')||document.getElementById(FEED_ID);

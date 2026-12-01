@@ -45,7 +45,7 @@ def post_tags():
         except Exception:
             return tag, []
     with cf.ThreadPoolExecutor(6) as ex:
-        for tag, posts in ex.map(crawl, [t for t in tags if tag_ticker(t) or t in SLUG_TICKER]):
+        for tag, posts in ex.map(crawl, tags):
             for p in posts:
                 out.setdefault(p, []).append(tag)
     return out
@@ -83,9 +83,7 @@ def main():
     by = {}
     for slug, tlist in tags.items():
         for tg in tlist:
-            t = tag_ticker(tg)
-            if not t:
-                continue
+            t = tag_ticker(tg) or tg   # topic tags (e.g. trial-results) are keyed by their slug
             m = article_meta(slug)
             if m:
                 by.setdefault(t, []).append(m)

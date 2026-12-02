@@ -51,6 +51,9 @@
   }
 
   var CSS = "" +
+    /* Cream highlight: size the box to the text (Beehiiv puts the font size inside the mark) */
+    "mark[data-color=\"#EDE6CE\"]{background:none!important;padding:0!important;white-space:nowrap}" +
+    "mark[data-color=\"#EDE6CE\"]>span{background:#EDE6CE;border-radius:6px;padding:0 8px;-webkit-box-decoration-break:clone;box-decoration-break:clone}" +
     "a.aa-tk{color:inherit!important;text-decoration:underline!important;text-decoration-color:#518394!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px}" +
     "a.aa-tk:hover{color:#518394!important}" +
     ".aa-ns{position:relative;width:100%;max-width:520px;margin:0 auto;font-family:Inter,system-ui,-apple-system,'Segoe UI',sans-serif;text-align:left}" +

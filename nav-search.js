@@ -77,7 +77,14 @@
     ".aa-ns-mobile .aa-ns-field{height:48px}" +
     ".aa-ns-mobile .aa-ns-input{font-size:16px}" +
     ".aa-ns-mobile .aa-ns-meta{display:none}" +
-    ".aa-ns-hide{display:none!important}";
+    ".aa-ns-hide{display:none!important}" +
+    ".aa-ns-btn{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;margin-right:4px;border:0;border-radius:8px;background:transparent;color:#1A1A1A;cursor:pointer;-webkit-tap-highlight-color:transparent}" +
+    ".aa-ns-btn svg{width:22px;height:22px}" +
+    ".aa-ns-btn[aria-expanded=true]{background:#EDE6CE}" +
+    ".aa-ns-panel{position:fixed;left:0;right:0;z-index:2147482000;background:#F7F7F7;border-bottom:1px solid #BCD4D6;box-shadow:0 10px 24px rgba(26,26,26,.12);padding:10px 16px 12px;display:none}" +
+    ".aa-ns-panel.is-open{display:block;animation:aaNsIn .18s ease-out}" +
+    ".aa-ns-panel .aa-ns-list{max-height:60vh}" +
+    "@keyframes aaNsIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}";
 
   var ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>';
   var uid = 0;
@@ -187,6 +194,45 @@
     box.style.width = "100%";
   }
 
+  // mobile: a search icon in the top bar (next to the menu), opening the company search under the bar
+  var panel = null;
+  function mountMobileIcon() {
+    var nav = document.querySelector('nav[screen="mobile"]');
+    if (!nav || nav.querySelector(".aa-ns-btn")) return !!nav;
+    var burger = nav.querySelector('button[aria-label="Menu"]');
+    if (!burger) return false;
+    var btn = document.createElement("button");
+    btn.type = "button"; btn.className = "aa-ns-btn"; btn.setAttribute("aria-label", "Search companies"); btn.setAttribute("aria-expanded", "false");
+    btn.innerHTML = ICON;
+    var wrap = burger.parentElement;
+    wrap.style.display = "flex"; wrap.style.alignItems = "center"; wrap.style.justifyContent = "flex-end";
+    wrap.insertBefore(btn, burger);
+    if (!panel) {
+      panel = document.createElement("div");
+      panel.className = "aa-ns-panel";
+      panel.appendChild(makeBox("mobile"));
+      document.body.appendChild(panel);
+      document.addEventListener("click", function (e) {
+        if (panel.classList.contains("is-open") && !panel.contains(e.target) && !e.target.closest(".aa-ns-btn")) toggle(false);
+      });
+      panel.querySelector(".aa-ns-input").addEventListener("keydown", function (e) { if (e.key === "Escape") toggle(false); });
+    }
+    function toggle(open) {
+      var n = document.querySelector('nav[screen="mobile"]');
+      if (open) panel.style.top = Math.max(0, n ? n.getBoundingClientRect().bottom : 0) + "px";
+      panel.classList.toggle("is-open", open);
+      document.querySelectorAll(".aa-ns-btn").forEach(function (b) { b.setAttribute("aria-expanded", open ? "true" : "false"); });
+      if (open) panel.querySelector(".aa-ns-input").focus();
+    }
+    btn.addEventListener("click", function () { toggle(!panel.classList.contains("is-open")); });
+    window.addEventListener("scroll", function () {
+      if (!panel.classList.contains("is-open")) return;
+      var n = document.querySelector('nav[screen="mobile"]');
+      if (n) panel.style.top = Math.max(0, n.getBoundingClientRect().bottom) + "px";
+    }, { passive: true });
+    return true;
+  }
+
   // post pages: link the first "(ASX: CODE)" mention of each company to its company page
   function linkTickers() {
     if (!/^\/p\//.test(location.pathname)) return;
@@ -235,8 +281,8 @@
     load();
     var tries = 0;
     (function retry() { if (!mountDesktop() && ++tries < 40) setTimeout(retry, 250); })();
-    mountMobile();
-    new MutationObserver(function () { mountMobile(); mountDesktop(); }).observe(document.body, { childList: true, subtree: true });
+    mountMobile(); mountMobileIcon();
+    new MutationObserver(function () { mountMobile(); mountDesktop(); mountMobileIcon(); }).observe(document.body, { childList: true, subtree: true });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 })();

@@ -4,7 +4,7 @@ Article -> company comes from the post's Beehiiv content tags (ticker = the tag 
 "-asx-XXX" ending). Title, date, image, read time and a one-line hook come from the
 downloaded post page.
 """
-import os, re, json, glob, urllib.request, concurrent.futures as cf
+import os, re, json, glob, time, urllib.request, concurrent.futures as cf
 from bs4 import BeautifulSoup
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -40,13 +40,17 @@ def post_tags():
         tags = sorted(set(re.findall(r'href="/t/([^"?#]+)"', get(BASE + "/tags"))))
     out, titles = {}, {}
     def crawl(tag):
-        try:
-            h = get(BASE + "/t/" + tag)
-            m = re.search(r"<title>([^<]*)</title>", h)
-            title = m.group(1).split(" | ")[0].strip() if m else ""
-            return tag, sorted(set(re.findall(r"/p/([a-z0-9\-]+)", h))), title
-        except Exception:
-            return tag, [], ""
+        # A failed fetch silently drops that company's articles, so retry before giving up.
+        for attempt in range(4):
+            try:
+                h = get(BASE + "/t/" + tag)
+                m = re.search(r"<title>([^<]*)</title>", h)
+                title = m.group(1).split(" | ")[0].strip() if m else ""
+                return tag, sorted(set(re.findall(r"/p/([a-z0-9\-]+)", h))), title
+            except Exception:
+                time.sleep(2 * (attempt + 1))
+        print("WARN: could not read tag page", tag)
+        return tag, [], ""
     with cf.ThreadPoolExecutor(6) as ex:
         for tag, posts, title in ex.map(crawl, tags):
             titles[tag] = (title, len(posts))

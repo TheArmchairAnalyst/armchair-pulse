@@ -181,7 +181,7 @@ def main():
         in_take = set(tickers(" ".join(plain(t) for t in it.get("take_html", [])), names=True))
         for t in (named | in_take) - {it["ticker"]}:
             add(t, {"date": it["date"], "via": "pulse", "about": it["ticker"], "html": it["html"], "take_html": it.get("take_html", []),
-                    "src": "ASX announcement", "url": it["pdf"], "post": it["post"]})
+                    "src": "ASX announcement", "url": it["pdf"], "post": it["post"], "cat": it.get("cat", "")})
 
     n = 0
     for t, ms in mentions.items():

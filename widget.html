@@ -87,6 +87,7 @@ function init(root){
     function artItem(a){
       return '<li class="pc-item is-art"><p class="pc-meta">'+esc(fmt(a.date))+'<span class="pc-kind">Article</span></p><a class="pc-art" href="'+esc(SITE+a.post)+'" target="_top">'+(a.img?'<img src="'+esc(a.img)+'" alt="" loading="lazy">':"")+'<div class="pc-art-body"><h3 class="pc-art-title">'+esc(a.title)+"</h3>"+(a.hook?'<p class="pc-art-hook">'+esc(a.hook)+"</p>":"")+(a.rt?'<p class="pc-art-rt">'+a.rt+" min read</p>":"")+"</div></a></li>";
     }
+    function label(c){return c==="Cash Injection"?"Capital Raise":c==="Report Card"?"Reporting Season":"Company Update";}
     function pcItem(i){
       var disc=i.k!=="mn"&&i.disclosure&&/pick/i.test(i.disclosure)?'<span class="pc-disc">Armchair Pick</span>':"";
       var t=i.take_html||[],take="";
@@ -96,7 +97,7 @@ function init(root){
       }
       var mn=i.k==="mn",url=mn?i.url:i.pdf,lbl=mn?(i.via==="news"?"Source: "+i.src:"ASX announcement"):"ASX announcement";
       var links='<div class="pc-links"><a href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(lbl)+' ↗</a></div>';
-      var kind=mn?(i.via==="news"?"Macro News":"Mentioned"):(i.cat||"Pulse Check");
+      var kind=mn&&i.via==="news"?"Macro News":label(i.cat);
       return '<li class="pc-item'+(mn?" is-mn":"")+'"><p class="pc-meta">'+esc(fmt(i.date))+'<span class="pc-kind">'+esc(kind)+'</span>'+disc+'</p><p class="pc-text">'+i.html+"</p>"+take+links+"</li>";
     }
     function render(reset){

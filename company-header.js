@@ -61,7 +61,7 @@
     ".aa-ch .ch-ribbon{grid-column:1/-1;margin:-28px -28px -8px;padding:11px 28px;background:#EDE6CE;border-radius:13px 13px 0 0;display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#1A1A1A}" +
     ".aa-ch.is-pick .ch-card{border-color:#E0D7BA}" +
     "@media(max-width:800px){.aa-ch .ch-ribbon{margin:-20px -20px -4px;padding:10px 20px}}" +
-    ".aa-pc .pc-kind,.aa-pc .pc-disc{display:none!important}" + // timeline labels hidden for now
+    ".aa-pc .pc-disc{display:none!important}" + // no Armchair Pick label in the timeline
     ".aa-pc .pc-ann-row{margin:8px 0 12px;font-size:13px}" + // ASX announcement link between the announcement text and My Take
     ".aa-pc .pc-ann{color:#6B6B6B;text-decoration:none;border-bottom:1px solid #DDD}" +
     ".aa-pc .pc-ann:hover{color:#518394;border-color:#518394}" +

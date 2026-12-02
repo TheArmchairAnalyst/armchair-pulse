@@ -227,6 +227,52 @@
     setTimeout(function () { ob.disconnect(); }, 20000);
   })();
 
+  // Beehiiv sometimes re-renders the page after our pieces are in (slow phones especially),
+  // which wipes the header card or the timeline. Keep both and put them back if they go missing.
+  var keep = { ch: null, tl: null, html: null, t0: Date.now(), made: false };
+  fetch(RAW + "widget.html").then(function (r) { if (!r.ok) throw 0; return r.text(); })
+    .catch(function () { return fetch(CDN + "widget.html").then(function (r) { return r.text(); }); })
+    .then(function (h) { keep.html = h; guard(); }).catch(function () {});
+  function afterHeader(node) {
+    var ch = document.querySelector(".aa-ch");
+    if (ch && ch.parentNode) { ch.parentNode.insertBefore(node, ch.nextSibling); return true; }
+    var box = titleBox();
+    if (box && box.parentNode) { box.parentNode.insertBefore(node, box.nextSibling); return true; }
+    return false;
+  }
+  function guard() {
+    var ch = document.querySelector(".aa-ch");
+    if (ch) keep.ch = ch;
+    else if (keep.ch && !keep.ch.isConnected) {
+      var box = titleBox(), tl0 = document.querySelector("[data-aa-pc]");
+      if (box && box.parentNode) { box.parentNode.insertBefore(keep.ch, box); box.style.display = "none"; }
+      else if (tl0 && tl0.parentNode) tl0.parentNode.insertBefore(keep.ch, tl0);
+    }
+    var tl = document.querySelector("[data-aa-pc]");
+    if (tl) { keep.tl = tl; placeTimeline(); return; }
+    if (keep.tl && !keep.tl.isConnected) { afterHeader(keep.tl); return; }
+    // never arrived (loader ran against a node beehiiv then threw away): build it ourselves
+    if (!keep.tl && !keep.made && keep.html && Date.now() - keep.t0 > 2500 && document.querySelector(".aa-ch")) {
+      var t = document.createElement("div"); t.innerHTML = keep.html;
+      var root = t.querySelector("[data-aa-pc]"); if (!root) return;
+      var sc = root.querySelector("script"), code = sc ? sc.textContent : "";
+      if (sc) sc.parentNode.removeChild(sc);
+      if (!afterHeader(root)) return;
+      keep.made = true; keep.tl = root;
+      var s = document.createElement("script"); s.textContent = code; document.body.appendChild(s);
+      addHeading();
+    }
+  }
+  var gPending = 0;
+  var gObs = new MutationObserver(function () {
+    if (gPending) return; gPending = 1;
+    requestAnimationFrame(function () { gPending = 0; guard(); });
+  });
+  gObs.observe(document.body, { childList: true, subtree: true });
+  var gTick = setInterval(guard, 1000);
+  setTimeout(function () { clearInterval(gTick); }, 30000);
+  setTimeout(function () { gObs.disconnect(); }, 120000);
+
   Promise.all([getJSON("meta.json"), getJSON("c/" + key + ".json")]).then(function (r) {
     var meta = r[0], data = r[1];
     if (!data) { var t = nativeTitle(); if (t) t.style.color = "#1A1A1A"; return; } // no database entry: leave beehiiv's page as it is

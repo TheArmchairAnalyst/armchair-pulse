@@ -21,7 +21,9 @@
   var css =
     "html{scroll-behavior:smooth}" +
     ".aa-hero{position:relative;box-sizing:border-box;display:flex!important;flex-direction:column;justify-content:center}" +
-    ".aa-hero mark{background:#EDE6CE!important;color:inherit;border-radius:6px;padding:0 10px;white-space:nowrap;-webkit-box-decoration-break:clone;box-decoration-break:clone}" +
+    ".aa-hero mark{background:none!important;padding:0!important;white-space:nowrap}" +
+    ".aa-hero mark>span{background:#EDE6CE;border-radius:6px;padding:0 10px;-webkit-box-decoration-break:clone;box-decoration-break:clone}" +
+    ".aa-nw{white-space:nowrap}" +
     ".aa-cue{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:4px;font:13px/1.2 Inter,system-ui,sans-serif;color:#1A1A1A99!important;text-decoration:none!important;z-index:2}" +
     ".aa-cue:hover{color:#1A1A1A!important}" +
     ".aa-cue svg{animation:aaBob 1.8s ease-in-out infinite}@keyframes aaBob{50%{transform:translateY(5px)}}" +
@@ -49,7 +51,7 @@
     ".aa-lead .embla__slide>a>div>:nth-child(n+3){grid-column:2;grid-row:3;padding-right:36px}" +
     ".aa-lead h3{font-size:44px!important;line-height:1.05!important}" +
     "@media (max-width:767px){" +
-    ".aa-hero mark{padding:0 6px}" +
+    ".aa-hero mark>span{padding:0 6px}" +
     ".aa-picks h2{font-size:34px}" +
     ".aa-lead .embla__slide>a>div{display:flex!important;flex-direction:column;gap:12px}" +
     ".aa-lead .embla__slide>a>div>:nth-child(n+2){padding:0 20px}.aa-lead .embla__slide>a>div>:last-child{padding-bottom:20px}" +
@@ -73,6 +75,17 @@
     var sec = form && form.closest("section");
     if (!sec || sec.classList.contains("aa-hero")) return !!sec;
     sec.classList.add("aa-hero");
+    // Keep "ASX-listed" on one line.
+    var h1 = sec.querySelector("h1");
+    if (h1) {
+      var tw = d.createTreeWalker(h1, NodeFilter.SHOW_TEXT), t, hits = [];
+      while ((t = tw.nextNode())) if (t.nodeValue.indexOf("ASX-listed") > -1) hits.push(t);
+      hits.forEach(function (n) {
+        var i = n.nodeValue.indexOf("ASX-listed"), after = n.splitText(i), rest = after.splitText(10);
+        var sp = d.createElement("span"); sp.className = "aa-nw"; sp.textContent = after.nodeValue;
+        after.parentNode.replaceChild(sp, after);
+      });
+    }
     var top = Math.max(0, Math.round(sec.getBoundingClientRect().top + w.scrollY));
     sec.style.minHeight = "calc(100svh - " + top + "px)";
     if (!d.querySelector(".aa-cue")) {

@@ -52,6 +52,7 @@
     ".aa-lead-card .lc-title{font-family:" + SERIF + ";font-weight:500;font-size:44px;line-height:1.05;letter-spacing:-0.03em}" +
     ".aa-lead-card .lc-sub{font:17px/1.5 Inter,system-ui,sans-serif;color:#1A1A1AB3}" +
     ".aa-lead-card .lc-cta{font:600 16px/1.3 Inter,system-ui,sans-serif;color:#518394}" +
+    ".post-root-element a[href=\"/archive\"]{display:none!important}" +
     "@media (max-width:767px){" +
     ".aa-hero mark>span{padding:0 6px}" +
     ".aa-picks h2{font-size:34px}" +

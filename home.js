@@ -21,12 +21,12 @@
   var css =
     "html{scroll-behavior:smooth}" +
     ".aa-hero{position:relative;box-sizing:border-box;display:flex!important;flex-direction:column;justify-content:center}" +
-    ".aa-hero mark{background:none!important;padding:0!important;white-space:nowrap}" +
-    ".aa-hero mark>span{background:#EDE6CE;border-radius:6px;padding:0 10px;-webkit-box-decoration-break:clone;box-decoration-break:clone}" +
+    ".aa-hero mark{background:none!important;padding:0!important}" +
+    ".aa-hero mark>span{background:#EDE6CE;border-radius:6px;box-shadow:-10px 0 0 #EDE6CE,10px 0 0 #EDE6CE;-webkit-box-decoration-break:clone;box-decoration-break:clone}" +
     ".aa-nw{white-space:nowrap}" +
-    ".aa-cue{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:4px;font:13px/1.2 Inter,system-ui,sans-serif;color:#1A1A1A99!important;text-decoration:none!important;z-index:2}" +
+    ".aa-cue{animation:aaIn .4s ease-out both;position:absolute;left:50%;bottom:24px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:4px;font:13px/1.2 Inter,system-ui,sans-serif;color:#1A1A1A99!important;text-decoration:none!important;z-index:2}" +
     ".aa-cue:hover{color:#1A1A1A!important}" +
-    ".aa-cue svg{animation:aaBob 1.8s ease-in-out infinite}@keyframes aaBob{50%{transform:translateY(5px)}}" +
+    ".aa-cue svg{animation:aaBob 1.8s ease-in-out infinite}@keyframes aaBob{50%{transform:translateY(5px)}}@keyframes aaIn{from{opacity:0}}" +
     "@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.aa-cue svg{animation:none}}" +
     "#picks{scroll-margin-top:var(--aa-nav,72px)}" +
     ".aa-picks{width:100%;max-width:1280px;margin:0 auto;text-align:left;font-family:Inter,system-ui,sans-serif;color:#1A1A1A}" +
@@ -53,8 +53,15 @@
     ".aa-lead-card .lc-sub{font:17px/1.5 Inter,system-ui,sans-serif;color:#1A1A1AB3}" +
     ".aa-lead-card .lc-cta{font:600 16px/1.3 Inter,system-ui,sans-serif;color:#518394}" +
     ".post-root-element a[href=\"/archive\"]{display:none!important}" +
+    /* Article grid (mock-up thumbnails) */
+    ".aa-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:28px 24px;width:100%;text-align:left}" +
+    ".aa-grid a{display:flex;flex-direction:column;gap:12px;color:#1A1A1A!important;text-decoration:none!important}" +
+    ".aa-grid img{width:100%;aspect-ratio:2/1;object-fit:cover;border-radius:10px;border:1px solid #BCD4D6;display:block;box-sizing:border-box;transition:border-color .15s}" +
+    ".aa-grid a:hover img{border-color:#518394}.aa-grid a:hover .gc-title{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}" +
+    ".aa-grid .gc-title{font-family:" + SERIF + ";font-weight:500;font-size:26px;line-height:1.12;letter-spacing:-0.02em}" +
+    ".aa-grid .gc-meta{font:13px/1.3 Inter,system-ui,sans-serif;color:#1A1A1A99}" +
     "@media (max-width:767px){" +
-    ".aa-hero mark>span{padding:0 6px}" +
+    ".aa-hero mark>span{box-shadow:-6px 0 0 #EDE6CE,6px 0 0 #EDE6CE}" +
     ".aa-picks h2{font-size:34px}" +
     ".aa-lead-card .lc-body{padding:20px}.aa-lead-card .lc-title{font-size:32px}.aa-lead-card .lc-sub{font-size:16px}" +
     "}";
@@ -76,7 +83,7 @@
     var sec = form && form.closest("section");
     if (!sec) return false;
     if (!sec.classList.contains("aa-hero")) sec.classList.add("aa-hero");
-    if (!sec.style.minHeight) {
+    if (!sec.style.minHeight && getComputedStyle(sec).minHeight === "auto") {
       var top = Math.max(0, Math.round(sec.getBoundingClientRect().top + w.scrollY));
       sec.style.minHeight = "calc(100svh - " + top + "px)";
     }
@@ -150,36 +157,56 @@
   /* Lead article: rebuild the single-post feed as a wide card */
   var MON = { Jan: 1, Feb: 1, Mar: 1, Apr: 1, May: 1, Jun: 1, Jul: 1, Aug: 1, Sep: 1, Oct: 1, Nov: 1, Dec: 1 };
   function auDate(t) { var m = /^([A-Z][a-z]{2}) (\d{1,2}), (\d{4})$/.exec(t); return m && MON[m[1]] ? m[2] + " " + m[1] + " " + m[3] : t; }
-  function lead() {
-    var feeds = d.querySelectorAll(".post-root-element");
-    if (!feeds.length) return false;
-    var f = feeds[0];
-    var have = d.querySelector(".aa-lead-card");
-    if (have) {
-      if (f.style.display !== "none" && f.querySelectorAll(".embla__slide").length === 1) { f.classList.add("aa-lead"); f.style.display = "none"; }
-      return true;
-    }
-    var slides = f.querySelectorAll(".embla__slide");
-    if (slides.length !== 1) return true; // only a single-post feed becomes the lead
-    var a = slides[0].querySelector('a[href*="/p/"]'), img = slides[0].querySelector("img"), h = slides[0].querySelector("h1,h2,h3,h4");
-    if (!a || !h) return false;
+  function postInfo(slide) {
+    var a = slide.querySelector('a[href*="/p/"]'), img = slide.querySelector("img"), h = slide.querySelector("h1,h2,h3,h4");
+    if (!a || !h) return null;
     var date = "", read = "", sub = "";
-    [].forEach.call(slides[0].querySelectorAll("p"), function (p) {
+    [].forEach.call(slide.querySelectorAll("p"), function (p) {
       var t = (p.textContent || "").trim();
       if (!date && /^[A-Z][a-z]{2} \d{1,2}, \d{4}$/.test(t)) date = auDate(t);
       else if (!read && /min read$/i.test(t)) read = t;
     });
     var sp = h.parentElement && h.parentElement.querySelector("p");
     if (sp && sp !== h) sub = (sp.textContent || "").trim();
-    f.classList.add("aa-lead");
+    return { href: a.getAttribute("href"), img: img ? (img.currentSrc || img.src) : "", title: h.textContent.trim(), date: date, read: read, sub: sub };
+  }
+  function hide(f) { if (f.style.display !== "none") { f.classList.add("aa-swapped"); f.style.display = "none"; } }
+
+  function lead() {
+    var feeds = d.querySelectorAll(".post-root-element");
+    if (!feeds.length) return false;
+    var f = feeds[0], slides = f.querySelectorAll(".embla__slide");
+    if (slides.length !== 1) return true; // only a single-post feed becomes the lead
+    if (d.querySelector(".aa-lead-card")) { hide(f); return true; }
+    var p = postInfo(slides[0]);
+    if (!p) return false;
     var card = d.createElement("a");
-    card.className = "aa-lead-card"; card.href = a.getAttribute("href");
-    card.innerHTML = (img ? '<img src="' + esc(img.currentSrc || img.src) + '" alt="">' : "") +
-      '<span class="lc-body"><span class="lc-kicker">' + esc(["Latest", date, read].filter(Boolean).join(" \u00b7 ")) + '</span>' +
-      '<span class="lc-title">' + esc(h.textContent.trim()) + "</span>" + (sub ? '<span class="lc-sub">' + esc(sub) + "</span>" : "") +
+    card.className = "aa-lead-card"; card.href = p.href;
+    card.innerHTML = (p.img ? '<img src="' + esc(p.img) + '" alt="">' : "") +
+      '<span class="lc-body"><span class="lc-kicker">' + esc(["Latest", p.date, p.read].filter(Boolean).join(" \u00b7 ")) + '</span>' +
+      '<span class="lc-title">' + esc(p.title) + "</span>" + (p.sub ? '<span class="lc-sub">' + esc(p.sub) + "</span>" : "") +
       '<span class="lc-cta">Read the article \u2192</span></span>';
     f.parentElement.insertBefore(card, f);
-    f.style.display = "none";
+    hide(f);
+    return true;
+  }
+
+  function grid() {
+    var feeds = d.querySelectorAll(".post-root-element");
+    if (feeds.length < 2) return false;
+    var f = feeds[1], slides = f.querySelectorAll(".embla__slide");
+    if (!slides.length) return false;
+    if (d.querySelector(".aa-grid")) { hide(f); return true; }
+    var items = [].map.call(slides, postInfo).filter(Boolean);
+    if (!items.length) return false;
+    var g = d.createElement("div");
+    g.className = "aa-grid";
+    g.innerHTML = items.map(function (p) {
+      return '<a href="' + esc(p.href) + '">' + (p.img ? '<img src="' + esc(p.img) + '" alt="" loading="lazy">' : "") +
+        '<span class="gc-title">' + esc(p.title) + '</span><span class="gc-meta">' + esc([p.date, p.read].filter(Boolean).join(" \u00b7 ")) + "</span></a>";
+    }).join("");
+    f.parentElement.insertBefore(g, f);
+    hide(f);
     return true;
   }
 
@@ -191,7 +218,7 @@
   }
 
   function ensure() {
-    [addCSS, heads, hero, picks, lead].forEach(function (fn) { try { fn(); } catch (e) {} });
+    [addCSS, heads, hero, picks, lead, grid].forEach(function (fn) { try { fn(); } catch (e) {} });
   }
 
   d.documentElement.style.setProperty("--aa-nav", navH() + "px");

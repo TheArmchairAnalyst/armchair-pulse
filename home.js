@@ -29,7 +29,7 @@
     ".aa-cue svg{animation:aaBob 1.8s ease-in-out infinite}@keyframes aaBob{50%{transform:translateY(5px)}}" +
     "@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.aa-cue svg{animation:none}}" +
     "#picks{scroll-margin-top:var(--aa-nav,72px)}" +
-    ".aa-picks{width:100%;text-align:left;font-family:Inter,system-ui,sans-serif;color:#1A1A1A}" +
+    ".aa-picks{width:100%;max-width:1280px;margin:0 auto;text-align:left;font-family:Inter,system-ui,sans-serif;color:#1A1A1A}" +
     ".aa-picks .pk-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin:0 0 20px}" +
     ".aa-picks h2{margin:0;font-family:" + SERIF + ";font-weight:500;font-size:44px;line-height:1.05;letter-spacing:-0.03em;color:#1A1A1A}" +
     ".aa-picks .pk-sub{margin:6px 0 0;font-size:16px;line-height:1.45;color:#1A1A1AB3}" +
@@ -44,18 +44,18 @@
     ".aa-picks .pk-one{font-size:14px;line-height:1.45;color:#1A1A1AB3;flex:1}" +
     ".aa-picks .pk-cta{font-size:14px;font-weight:600;color:#518394}" +
     /* Lead article card */
-    ".aa-lead .embla__slide>a>div{display:grid!important;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:1fr auto auto 1fr;column-gap:36px;row-gap:14px;background:#fff!important;border:1px solid #BCD4D6;border-radius:14px;overflow:hidden;padding:0!important}" +
-    ".aa-lead .embla__slide>a>div>:first-child{grid-column:1;grid-row:1/-1;align-self:stretch}" +
-    ".aa-lead .embla__slide>a>div>:first-child img{height:100%;object-fit:cover}" +
-    ".aa-lead .embla__slide>a>div>:nth-child(2){grid-column:2;grid-row:2;padding-right:36px}" +
-    ".aa-lead .embla__slide>a>div>:nth-child(n+3){grid-column:2;grid-row:3;padding-right:36px}" +
-    ".aa-lead h3{font-size:44px!important;line-height:1.05!important}" +
+    ".aa-lead-card{display:flex;flex-wrap:wrap;background:#fff;border:1px solid #BCD4D6;border-radius:14px;overflow:hidden;color:#1A1A1A!important;text-decoration:none!important;text-align:left;width:100%;transition:box-shadow .15s,border-color .15s}" +
+    ".aa-lead-card:hover{border-color:#518394;box-shadow:0 6px 18px rgba(26,26,26,.08)}" +
+    ".aa-lead-card img{flex:1 1 320px;min-width:0;width:100%;aspect-ratio:2/1;object-fit:cover;display:block}" +
+    ".aa-lead-card .lc-body{flex:1 1 300px;padding:36px;display:flex;flex-direction:column;justify-content:center;gap:14px}" +
+    ".aa-lead-card .lc-kicker{font:600 12px/1.3 Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#518394}" +
+    ".aa-lead-card .lc-title{font-family:" + SERIF + ";font-weight:500;font-size:44px;line-height:1.05;letter-spacing:-0.03em}" +
+    ".aa-lead-card .lc-sub{font:17px/1.5 Inter,system-ui,sans-serif;color:#1A1A1AB3}" +
+    ".aa-lead-card .lc-cta{font:600 16px/1.3 Inter,system-ui,sans-serif;color:#518394}" +
     "@media (max-width:767px){" +
     ".aa-hero mark>span{padding:0 6px}" +
     ".aa-picks h2{font-size:34px}" +
-    ".aa-lead .embla__slide>a>div{display:flex!important;flex-direction:column;gap:12px}" +
-    ".aa-lead .embla__slide>a>div>:nth-child(n+2){padding:0 20px}.aa-lead .embla__slide>a>div>:last-child{padding-bottom:20px}" +
-    ".aa-lead h3{font-size:32px!important}" +
+    ".aa-lead-card .lc-body{padding:20px}.aa-lead-card .lc-title{font-size:32px}.aa-lead-card .lc-sub{font-size:16px}" +
     "}";
 
   function addCSS() {
@@ -131,15 +131,42 @@
     w.addEventListener("resize", over);
   }
 
-  /* Lead article */
+  /* Lead article: rebuild the single-post feed as a wide card */
+  var MON = { Jan: 1, Feb: 1, Mar: 1, Apr: 1, May: 1, Jun: 1, Jul: 1, Aug: 1, Sep: 1, Oct: 1, Nov: 1, Dec: 1 };
+  function auDate(t) { var m = /^([A-Z][a-z]{2}) (\d{1,2}), (\d{4})$/.exec(t); return m && MON[m[1]] ? m[2] + " " + m[1] + " " + m[3] : t; }
   function lead() {
     var feeds = d.querySelectorAll(".post-root-element");
     if (!feeds.length) return false;
     var f = feeds[0];
     if (f.classList.contains("aa-lead")) return true;
-    if (f.querySelectorAll(".embla__slide").length !== 1) return true; // only style a single-post feed
+    var slides = f.querySelectorAll(".embla__slide");
+    if (slides.length !== 1) return true; // only a single-post feed becomes the lead
+    var a = slides[0].querySelector('a[href*="/p/"]'), img = slides[0].querySelector("img"), h = slides[0].querySelector("h1,h2,h3,h4");
+    if (!a || !h) return false;
+    var date = "", read = "", sub = "";
+    [].forEach.call(slides[0].querySelectorAll("p"), function (p) {
+      var t = (p.textContent || "").trim();
+      if (!date && /^[A-Z][a-z]{2} \d{1,2}, \d{4}$/.test(t)) date = auDate(t);
+      else if (!read && /min read$/i.test(t)) read = t;
+      else if (!sub && t.length > 30) sub = t;
+    });
     f.classList.add("aa-lead");
+    var card = d.createElement("a");
+    card.className = "aa-lead-card"; card.href = a.getAttribute("href");
+    card.innerHTML = (img ? '<img src="' + esc(img.currentSrc || img.src) + '" alt="">' : "") +
+      '<span class="lc-body"><span class="lc-kicker">' + esc(["Latest", date, read].filter(Boolean).join(" \u00b7 ")) + '</span>' +
+      '<span class="lc-title">' + esc(h.textContent.trim()) + "</span>" + (sub ? '<span class="lc-sub">' + esc(sub) + "</span>" : "") +
+      '<span class="lc-cta">Read the article \u2192</span></span>';
+    f.parentElement.insertBefore(card, f);
+    f.style.display = "none";
     return true;
+  }
+
+  /* Section header rows: title left, link right */
+  function heads() {
+    [].forEach.call(d.querySelectorAll("h2"), function (h) {
+      if (/^\s*Latest articles\s*$/i.test(h.textContent) && h.parentElement) h.parentElement.style.justifyContent = "space-between";
+    });
   }
 
   function run(frame) {
@@ -148,7 +175,7 @@
     if (frame) picks(frame);
     var n = 0;
     (function tick() {
-      var ok = hero() & lead();
+      heads(); var ok = hero() & lead();
       if (!ok && n++ < 40) setTimeout(tick, 150);
     })();
   }

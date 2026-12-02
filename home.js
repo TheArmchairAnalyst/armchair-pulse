@@ -148,8 +148,9 @@
       var t = (p.textContent || "").trim();
       if (!date && /^[A-Z][a-z]{2} \d{1,2}, \d{4}$/.test(t)) date = auDate(t);
       else if (!read && /min read$/i.test(t)) read = t;
-      else if (!sub && t.length > 30) sub = t;
     });
+    var sp = h.parentElement && h.parentElement.querySelector("p");
+    if (sp && sp !== h) sub = (sp.textContent || "").trim();
     f.classList.add("aa-lead");
     var card = d.createElement("a");
     card.className = "aa-lead-card"; card.href = a.getAttribute("href");

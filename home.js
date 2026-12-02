@@ -73,22 +73,127 @@
   function hero() {
     var form = d.getElementById("135642fe-e629-42e7-a125-83517216494c") || d.querySelector('form[action="/create"]');
     var sec = form && form.closest("section");
-    if (!sec || sec.classList.contains("aa-hero")) return !!sec;
-    sec.classList.add("aa-hero");
+    if (!sec) return false;
+    if (!sec.classList.contains("aa-hero")) sec.classList.add("aa-hero");
+    if (!sec.style.minHeight) {
+      var top = Math.max(0, Math.round(sec.getBoundingClientRect().top + w.scrollY));
+      sec.style.minHeight = "calc(100svh - " + top + "px)";
+    }
     // Keep "ASX-listed" on one line.
     var h1 = sec.querySelector("h1");
-    if (h1) {
+    if (h1 && !h1.querySelector(".aa-nw")) {
       var tw = d.createTreeWalker(h1, NodeFilter.SHOW_TEXT), t, hits = [];
       while ((t = tw.nextNode())) if (t.nodeValue.indexOf("ASX-listed") > -1) hits.push(t);
       hits.forEach(function (n) {
-        var i = n.nodeValue.indexOf("ASX-listed"), after = n.splitText(i), rest = after.splitText(10);
+        var after = n.splitText(n.nodeValue.indexOf("ASX-listed")); after.splitText(10);
         var sp = d.createElement("span"); sp.className = "aa-nw"; sp.textContent = after.nodeValue;
         after.parentNode.replaceChild(sp, after);
       });
     }
-    var top = Math.max(0, Math.round(sec.getBoundingClientRect().top + w.scrollY));
-    sec.style.minHeight = "calc(100svh - " + top + "px)";
-    if (!d.querySelector(".aa-cue")) {
+    if (!sec.querySelector(".aa-cue")) {
+      var a = d.createElement("a");
+      a.className = "aa-cue"; a.href = "#picks";
+      a.innerHTML = 'My Stock Picks<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>';
+      sec.appendChild(a);
+    }
+    return true;
+  }
+
+  /* Armchair Picks */
+  var pickData = null;
+  function loaderFrame() {
+    var f = w.__aaHomeFrame;
+    if (f && f.isConnected) return f;
+    var fr = d.querySelectorAll("iframe");
+    for (var i = 0; i < fr.length; i++) if ((fr[i].srcdoc || "").indexOf("__aaHomeLoad") > -1) return fr[i];
+    return null;
+  }
+  function picks() {
+    if (d.querySelector(".aa-picks")) return true;
+    var frame = loaderFrame(), box, parent;
+    if (frame) {
+      box = frame;
+      while (box.parentElement && box.parentElement.children.length === 1 && box.parentElement.tagName !== "SECTION") box = box.parentElement;
+      parent = box.parentElement;
+    }
+    if (!parent) return false;
+    var host = d.createElement("div");
+    host.className = "aa-picks";
+    host.innerHTML = '<div class="pk-head"><div><h2>Armchair Picks</h2><p class="pk-sub">My highest-conviction ideas, each with an investment memo.</p></div><span class="pk-more">Scroll for more \u2192</span></div><div class="pk-row" role="list"></div>';
+    parent.insertBefore(host, box);
+    var sec = host.closest("section"); if (sec && !d.getElementById("picks")) sec.id = "picks";
+    function over() {
+      var row = host.querySelector(".pk-row");
+      host.classList.toggle("is-over", row.scrollWidth > row.clientWidth + 4);
+    }
+    function fill(r) {
+      var meta = r[0], rows = r[1], by = {};
+      rows.forEach(function (x) { by[x[0]] = x; });
+      var list = Object.keys(meta).filter(function (k) { return meta[k].list === "pick"; })
+        .sort(function (a, b) { return (meta[a].pick_no || 99) - (meta[b].pick_no || 99); });
+      host.querySelector(".pk-row").innerHTML = list.map(function (k) {
+        var m = meta[k], c = by[k] || [];
+        var name = m.name || c[1] || k, url = c[2] ? "/t/" + c[2] : (m.memo && m.memo.article ? "/p/" + m.memo.article : "#");
+        return '<a class="pk-card" role="listitem" href="' + esc(url) + '"><span class="pk-top"><span class="pk-code">' + esc(k) +
+          '</span><span class="pk-tag">\uD83E\uDE91 Armchair Pick</span></span><span class="pk-name">' + esc(name) +
+          '</span><span class="pk-one">' + esc(m.one || "") + '</span><span class="pk-cta">Memo + coverage \u2192</span></a>';
+      }).join("");
+      over();
+    }
+    (pickData || (pickData = Promise.all([getJSON("meta.json"), getJSON("companies.json")])))
+      .then(fill).catch(function () { host.style.display = "none"; });
+    w.addEventListener("resize", over);
+    return true;
+  }
+
+  /* Lead article card */
+    ".aa-lead-card{display:flex;flex-wrap:wrap;background:#fff;border:1px solid #BCD4D6;border-radius:14px;overflow:hidden;color:#1A1A1A!important;text-decoration:none!important;text-align:left;width:100%;transition:box-shadow .15s,border-color .15s}" +
+    ".aa-lead-card:hover{border-color:#518394;box-shadow:0 6px 18px rgba(26,26,26,.08)}" +
+    ".aa-lead-card img{flex:1 1 320px;min-width:0;width:100%;aspect-ratio:2/1;object-fit:cover;display:block}" +
+    ".aa-lead-card .lc-body{flex:1 1 300px;padding:36px;display:flex;flex-direction:column;justify-content:center;gap:14px}" +
+    ".aa-lead-card .lc-kicker{font:600 12px/1.3 Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#518394}" +
+    ".aa-lead-card .lc-title{font-family:" + SERIF + ";font-weight:500;font-size:44px;line-height:1.05;letter-spacing:-0.03em}" +
+    ".aa-lead-card .lc-sub{font:17px/1.5 Inter,system-ui,sans-serif;color:#1A1A1AB3}" +
+    ".aa-lead-card .lc-cta{font:600 16px/1.3 Inter,system-ui,sans-serif;color:#518394}" +
+    "@media (max-width:767px){" +
+    ".aa-hero mark>span{padding:0 6px}" +
+    ".aa-picks h2{font-size:34px}" +
+    ".aa-lead-card .lc-body{padding:20px}.aa-lead-card .lc-title{font-size:32px}.aa-lead-card .lc-sub{font-size:16px}" +
+    "}";
+
+  function addCSS() {
+    if (d.getElementById("aa-home-css")) return;
+    var s = d.createElement("style"); s.id = "aa-home-css"; s.textContent = css; d.head.appendChild(s);
+  }
+
+  function navH() {
+    var n = d.querySelector("nav") || d.querySelector("header");
+    var h = n ? Math.round(n.getBoundingClientRect().height) : 72;
+    return h > 0 && h < 200 ? h : 72;
+  }
+
+  /* Hero */
+  function hero() {
+    var form = d.getElementById("135642fe-e629-42e7-a125-83517216494c") || d.querySelector('form[action="/create"]');
+    var sec = form && form.closest("section");
+    if (!sec) return false;
+    if (!sec.classList.contains("aa-hero")) sec.classList.add("aa-hero");
+    if (!sec.style.minHeight) {
+      var top = Math.max(0, Math.round(sec.getBoundingClientRect().top + w.scrollY));
+      sec.style.minHeight = "calc(100svh - " + top + "px)";
+    }
+    // Keep "ASX-listed" on one line.
+    var h1 = sec.querySelector("h1");
+    if (h1 && !h1.querySelector(".aa-nw")) {
+      var tw = d.createTreeWalker(h1, NodeFilter.SHOW_TEXT), t, hits = [];
+      while ((t = tw.nextNode())) if (t.nodeValue.indexOf("ASX-listed") > -1) hits.push(t);
+      hits.forEach(function (n) {
+        var after = n.splitText(n.nodeValue.indexOf("ASX-listed")); after.splitText(10);
+        var sp = d.createElement("span"); sp.className = "aa-nw"; sp.textContent = after.nodeValue;
+        after.parentNode.replaceChild(sp, after);
+      });
+    }
+    if (!sec.querySelector(".aa-cue")) {
       var a = d.createElement("a");
       a.className = "aa-cue"; a.href = "#picks";
       a.innerHTML = 'My Stock Picks<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>';
@@ -138,7 +243,11 @@
     var feeds = d.querySelectorAll(".post-root-element");
     if (!feeds.length) return false;
     var f = feeds[0];
-    if (f.classList.contains("aa-lead")) return true;
+    var have = d.querySelector(".aa-lead-card");
+    if (have) {
+      if (f.style.display !== "none" && f.querySelectorAll(".embla__slide").length === 1) { f.classList.add("aa-lead"); f.style.display = "none"; }
+      return true;
+    }
     var slides = f.querySelectorAll(".embla__slide");
     if (slides.length !== 1) return true; // only a single-post feed becomes the lead
     var a = slides[0].querySelector('a[href*="/p/"]'), img = slides[0].querySelector("img"), h = slides[0].querySelector("h1,h2,h3,h4");
@@ -170,16 +279,16 @@
     });
   }
 
-  function run(frame) {
-    addCSS();
-    d.documentElement.style.setProperty("--aa-nav", navH() + "px");
-    if (frame) picks(frame);
-    var n = 0;
-    (function tick() {
-      heads(); var ok = hero() & lead();
-      if (!ok && n++ < 40) setTimeout(tick, 150);
-    })();
+  function ensure() {
+    [addCSS, heads, hero, picks, lead].forEach(function (fn) { try { fn(); } catch (e) {} });
   }
 
-  run(w.__aaHomeFrame || null);
+  d.documentElement.style.setProperty("--aa-nav", navH() + "px");
+  ensure();
+  // Beehiiv re-renders parts of the page after load; put our pieces back if they go missing.
+  var pending = 0;
+  new MutationObserver(function () {
+    if (pending) return; pending = 1;
+    (w.requestAnimationFrame || setTimeout)(function () { pending = 0; ensure(); });
+  }).observe(d.body, { childList: true, subtree: true });
 })();

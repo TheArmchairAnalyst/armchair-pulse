@@ -10,7 +10,8 @@
    "thumb": "https://media.beehiiv.com/cdn-cgi/image/fit=scale-down,width=600,quality=80,format=auto,onerror=redirect/uploads/asset/file/7baf24d7-6d6d-43a0-97c4-58c066cd0c17/Screenshot_2026-04-20_at_8.52.40_AM.png?t=1776639182",
    "name": "Emyria (EMD) Investment Memo"
   },
-  "list": "pick"
+  "list": "pick",
+  "pick_no": 2
  },
  "TTX": {
   "type": "Medical Device",
@@ -22,7 +23,8 @@
    "thumb": "https://media.beehiiv.com/cdn-cgi/image/fit=scale-down,width=600,quality=80,format=auto,onerror=redirect/uploads/asset/file/7b2c66f4-c82a-49a3-99b5-2ad80c721162/Screenshot_2026-03-16_at_8.26.32_AM.png?t=1773610081",
    "name": "Tetratherix (TTX) Investment Memo"
   },
-  "list": "pick"
+  "list": "pick",
+  "pick_no": 1
  },
  "4DX": {
   "type": "Diagnostics",
@@ -38,7 +40,8 @@
    "pdf": "https://app.beehiiv.com/downloads/eyJfcmFpbHMiOnsibWVzc2FnZSI6IkltWmtZakl5TTJVNExUUXhZVEl0TkRoaFpTMWlOV0ZsTFRrMFlqTXhOalE1WldSbE55ST0iLCJleHAiOm51bGwsInB1ciI6ImRvd25sb2FkYWJsZS9kb3dubG9hZCJ9fQ--7fa7a42acdb84fb7b7efb030151696fa778696f7fda35e94ee4f4ff1402699de",
    "name": "Control Bionics Investment Memo"
   },
-  "list": "pick"
+  "list": "pick",
+  "pick_no": 3
  },
  "BDX": {
   "type": "Diagnostics",
@@ -347,7 +350,8 @@
    "thumb": "https://media.beehiiv.com/cdn-cgi/image/fit=scale-down,width=600,quality=80,format=auto,onerror=redirect/uploads/asset/file/d00e5681-66ef-4789-b9b7-e90bf75fdd76/Screenshot_2026-10-26_at_10.14.17_PM.png?t=1793052835",
    "name": "Resonance Health (RHT) Investment Memo"
   },
-  "list": "pick"
+  "list": "pick",
+  "pick_no": 4
  },
  "TAL": {
   "type": "Healthcare Software",

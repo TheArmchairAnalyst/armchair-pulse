@@ -1,0 +1,10 @@
+<script>
+(function(){try{
+var f=window.frameElement,w=f?window.parent:window,d=w.document;
+if(f){f.style.display="none";f.style.height="0";}
+if(w.__aaHomeLoad)return;w.__aaHomeLoad=1;w.__aaHomeFrame=f;
+var U="https://raw.githubusercontent.com/TheArmchairAnalyst/armchair-pulse/main/home.js",B="https://cdn.jsdelivr.net/gh/TheArmchairAnalyst/armchair-pulse@main/home.js";
+w.fetch(U).then(function(r){if(!r.ok)throw 0;return r.text();}).then(function(t){var s=d.createElement("script");s.textContent=t;d.head.appendChild(s);})
+.catch(function(){var s=d.createElement("script");s.src=B;d.head.appendChild(s);});
+}catch(e){}})();
+</script>

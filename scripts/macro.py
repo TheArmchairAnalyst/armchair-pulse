@@ -45,13 +45,16 @@ GENERIC = {"Australian", "Clinical", "Genetic", "Control", "Island", "Medical", 
            "Entropy", "Neurotech", "Firebrick", "Atomo", "Talius", "Biome", "Cleo", "Argent", "Regis", "Trajan", "Healius", "Paragon"}
 
 
+FORMER = {"EMD": ["Emyria"]}   # old names still used in older news
+
+
 def load_names():
     """(regex, key) for each company: full name, plus a distinctive first word ("Emyria", "Imunexus")."""
     rows = json.load(open(os.path.join(HERE, "data", "companies.json")))
     out = []
     for r in rows:
         key, name = (r[0] or r[2]), r[1]
-        forms = {name}
+        forms = {name, *FORMER.get(key, [])}
         first = name.split()[0]
         if len(first) >= 5 and first not in GENERIC and first.isalpha():
             forms.add(first)

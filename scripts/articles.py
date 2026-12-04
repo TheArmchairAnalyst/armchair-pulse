@@ -89,7 +89,7 @@ def article_meta(slug):
 # Company search list (top bar + home page). Extra search words per ticker / unlisted slug.
 ALIASES = {"MSX": "neuroscientific nsb", "BLS": "bioxyne bxn", "RHY": "rhythym", "PME": "promedicus",
            "EIQ": "echo iq", "4DX": "4dmedical", "MX1": "microx", "REG": "aged care", "CYV": "opthea opt", "NX1": "inhalerx irx",
-           "imunexus": "immunexus"}
+           "imunexus": "immunexus", "EMD": "emyria"}
 SEARCH_NAME = {"RHY": "Rhythm Biosciences"}
 UNLISTED = {"imunexus", "mls-bio"}   # private-company tags that still belong in search
 

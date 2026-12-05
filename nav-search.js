@@ -96,7 +96,7 @@
     var id = "aa-ns-" + (++uid);
     var box = document.createElement("div");
     box.className = "aa-ns" + (mode === "mobile" ? " aa-ns-mobile" : "");
-    box.innerHTML = '<div class="aa-ns-field">' + ICON + '<input class="aa-ns-input" type="text" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="' + id + '" aria-label="Search by company or ASX code" placeholder="Search company or ASX code"></div>';
+    box.innerHTML = '<div class="aa-ns-field">' + ICON + '<input class="aa-ns-input" type="text" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="' + id + '" aria-label="Search by company or ASX code" placeholder="Search healthcare company or ASX code"></div>';
     var list = document.createElement("ul");
     list.className = "aa-ns-list " + (mode === "mobile" ? "is-flow" : "is-float");
     list.id = id; list.setAttribute("role", "listbox");

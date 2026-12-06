@@ -45,7 +45,7 @@ GENERIC = {"Australian", "Clinical", "Genetic", "Control", "Island", "Medical", 
            "Entropy", "Neurotech", "Firebrick", "Atomo", "Talius", "Biome", "Cleo", "Argent", "Regis", "Trajan", "Healius", "Paragon"}
 
 
-FORMER = {"EMD": ["Emyria"]}   # old names still used in older news
+FORMER = {"EMD": ["Emyria"], "SZH": ["ImpediMed"]}   # old names still used in older news
 
 
 def load_names():

@@ -10,7 +10,7 @@ from bs4 import BeautifulSoup
 HERE = os.path.dirname(os.path.abspath(__file__))
 RAW = os.path.join(HERE, "raw")
 C = os.path.join(HERE, "data", "c")
-RENAMES = {"BXN": "BLS", "NSB": "MSX", "LTR": "LTP", "OPT": "CYV", "IRX": "NX1"}
+RENAMES = {"BXN": "BLS", "NSB": "MSX", "LTR": "LTP", "OPT": "CYV", "IRX": "NX1", "IPD": "SZH"}
 SLUG_TICKER = {"ebr-systems": "EBR"}   # company tags whose slug has no "-asx-XXX" ending
 BASE = "https://thearmchairanalyst.com"
 BOILER = ("good morning", "welcome to today", "subscribed to", "view image", "hey armchair", "morning armchair", "disclosure", "this information is general", "general advice", "note:", "share this", "forward this")
@@ -88,7 +88,7 @@ def article_meta(slug):
 
 # Company search list (top bar + home page). Extra search words per ticker / unlisted slug.
 ALIASES = {"MSX": "neuroscientific nsb", "BLS": "bioxyne bxn", "RHY": "rhythym", "PME": "promedicus",
-           "EIQ": "echo iq", "4DX": "4dmedical", "MX1": "microx", "REG": "aged care", "CYV": "opthea opt", "NX1": "inhalerx irx",
+           "EIQ": "echo iq", "4DX": "4dmedical", "MX1": "microx", "REG": "aged care", "CYV": "opthea opt", "SZH": "impedimed ipd", "NX1": "inhalerx irx",
            "imunexus": "immunexus", "EMD": "emyria"}
 SEARCH_NAME = {"RHY": "Rhythm Biosciences"}
 UNLISTED = {"imunexus", "mls-bio"}   # private-company tags that still belong in search

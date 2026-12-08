@@ -13,6 +13,8 @@ C = os.path.join(HERE, "data", "c")
 RENAMES = {"BXN": "BLS", "NSB": "MSX", "LTR": "LTP", "OPT": "CYV", "IRX": "NX1", "IPD": "SZH"}
 SLUG_TICKER = {"ebr-systems": "EBR"}   # company tags whose slug has no "-asx-XXX" ending
 BASE = "https://thearmchairanalyst.com"
+_ex = os.path.join(HERE, "extra_tags.json")
+EXTRA_TAGS = set(json.load(open(_ex))) if os.path.exists(_ex) else set()  # company tag pages to list in search before they have any posts
 BOILER = ("good morning", "welcome to today", "subscribed to", "view image", "hey armchair", "morning armchair", "disclosure", "this information is general", "general advice", "note:", "share this", "forward this")
 
 
@@ -38,6 +40,7 @@ def post_tags():
     tags = sorted({u.rstrip("/").split("/t/")[-1] for u in re.findall(r"<loc>([^<]+)</loc>", sm) if "/t/" in u})
     if not tags:  # fall back to the tags index page
         tags = sorted(set(re.findall(r'href="/t/([^"?#]+)"', get(BASE + "/tags"))))
+    tags = sorted(set(tags) | EXTRA_TAGS)  # company pages with no posts yet are not in the sitemap
     out, titles = {}, {}
     def crawl(tag):
         # A failed fetch silently drops that company's articles, so retry before giving up.
@@ -97,7 +100,7 @@ UNLISTED = {"imunexus", "mls-bio"}   # private-company tags that still belong in
 def write_companies(titles, arts_by):
     rows, seen = [], set()
     for slug, (title, n) in sorted(titles.items()):
-        if not n:
+        if not n and slug not in EXTRA_TAGS:
             continue
         t = tag_ticker(slug)
         if not t and slug not in UNLISTED:

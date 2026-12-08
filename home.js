@@ -41,6 +41,8 @@
     ".aa-picks .pk-code{font-size:13px;font-weight:700;color:#fff;background:#518394;border-radius:4px;padding:3px 8px}" +
     ".aa-picks .pk-tag{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:#EDE6CE;border-radius:4px;padding:4px 8px}" +
     ".aa-picks .pk-name{font-family:" + SERIF + ";font-weight:500;font-size:28px;line-height:1.05;letter-spacing:-0.02em}" +
+    ".aa-picks .pk-mc{display:inline-block;align-self:flex-start;border:1px solid #BCD4D6;color:#1A1A1A;background:#fff;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;border-radius:5px;padding:3px 8px;margin:10px 0 0}" +
+    ".aa-picks .pk-mc b{color:#518394;margin-left:4px}" +
     ".aa-picks .pk-one{font-size:14px;line-height:1.45;color:#1A1A1AB3;flex:1}" +
     ".aa-picks .pk-cta{font-size:14px;font-weight:600;color:#518394}" +
     /* Lead article card */
@@ -135,7 +137,7 @@
       host.classList.toggle("is-over", row.scrollWidth > row.clientWidth + 4);
     }
     function fill(r) {
-      var meta = r[0], rows = r[1], by = {};
+      var meta = r[0], rows = r[1], caps = (r[2] && r[2].mc) || {}, by = {};
       rows.forEach(function (x) { by[x[0]] = x; });
       var list = Object.keys(meta).filter(function (k) { return meta[k].list === "pick"; })
         .sort(function (a, b) { return (meta[a].pick_no || 99) - (meta[b].pick_no || 99); });
@@ -143,12 +145,13 @@
         var m = meta[k], c = by[k] || [];
         var name = m.name || c[1] || k, url = c[2] ? "/t/" + c[2] : (m.memo && m.memo.article ? "/p/" + m.memo.article : "#");
         return '<a class="pk-card" role="listitem" href="' + esc(url) + '"><span class="pk-top"><span class="pk-code">' + esc(k) +
-          '</span><span class="pk-tag">\uD83E\uDE91 Armchair Pick</span></span><span class="pk-name">' + esc(name) +
-          '</span><span class="pk-one">' + esc(m.one || "") + '</span><span class="pk-cta">Memo + coverage \u2192</span></a>';
+          '</span><span class="pk-tag">\uD83E\uDE91 Armchair Pick</span></span><span class="pk-name">' + esc(name) + "</span>" +
+          (caps[k] ? '<span class="pk-mc">Market cap<b>' + (caps[k] >= 1e9 ? "$" + (caps[k] / 1e9).toFixed(1) + "B" : "$" + (caps[k] / 1e6).toFixed(1) + "M") + "</b></span>" : "") +
+          '<span class="pk-one">' + esc(m.one || "") + '</span><span class="pk-cta">Memo + coverage \u2192</span></a>';
       }).join("");
       over();
     }
-    (pickData || (pickData = Promise.all([getJSON("meta.json"), getJSON("companies.json")])))
+    (pickData || (pickData = Promise.all([getJSON("meta.json"), getJSON("companies.json"), getJSON("mcap.json").catch(function () { return null; })])))
       .then(fill).catch(function () { host.style.display = "none"; });
     w.addEventListener("resize", over);
     return true;

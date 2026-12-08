@@ -1,0 +1,19 @@
+name: Market caps
+on:
+  schedule:
+    - cron: "30 7 * * 1-5"   # 6:30pm AEDT, after the ASX close
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/mcap.py
+      - run: |
+          if git status --porcelain -- mcap.json | grep -q .; then
+            git -c user.name="Armchair Pulse Bot" -c user.email="noreply@anthropic.com" add mcap.json
+            git -c user.name="Armchair Pulse Bot" -c user.email="noreply@anthropic.com" commit -qm "Update market caps $(date -u +%Y-%m-%d)"
+            git push -q
+          fi

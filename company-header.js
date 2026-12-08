@@ -48,6 +48,8 @@
     ".aa-ch .ch-tv{border:1px solid var(--b);border-radius:10px;overflow:hidden;min-height:220px}" +
     ".aa-ch .ch-tags{margin:14px 0 0}" +
     ".aa-ch .ch-tag{border:1px solid var(--b);color:var(--t);background:#F7F7F7;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;border-radius:5px;padding:4px 9px}" +
+    ".aa-ch .ch-mc{border:1px solid var(--b);color:var(--t);background:#fff;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;border-radius:5px;padding:4px 9px;white-space:nowrap}" +
+    ".aa-ch .ch-mc b{font-weight:700;color:var(--p);letter-spacing:0;margin-left:4px}" +
     ".aa-ch .ch-watch{background:#E6EEF0;color:var(--p);font-weight:600;font-size:12px;letter-spacing:.04em;text-transform:uppercase;border-radius:5px;padding:5px 9px}" +
     ".aa-ch .ch-memo{grid-column:1/-1;display:flex;gap:18px;align-items:center;border-top:1px solid var(--b);padding-top:22px}" +
     ".aa-ch .ch-memo img{flex:0 0 auto;width:96px;height:72px;object-fit:cover;object-position:top;border:1px solid var(--b);border-radius:6px;background:#F7F7F7}" +
@@ -68,15 +70,19 @@
     ".aa-pc .pc-item .pc-links:empty{display:none}" +
     "@media(max-width:800px){.aa-ch .ch-card{grid-template-columns:1fr;padding:20px;gap:20px}.aa-ch h1{font-size:34px}.aa-ch .ch-tv{min-height:200px}.aa-ch .ch-memo{align-items:flex-start}.aa-ch .ch-memo img{width:72px;height:56px}.aa-ch .ch-memo-name{font-size:19px}}";
 
-  function build(meta, data) {
+  function fmtCap(v) { return v >= 1e9 ? "$" + (v / 1e9).toFixed(1) + "B" : "$" + (v / 1e6).toFixed(1) + "M"; }
+
+  function build(meta, data, caps) {
     var items = (data && data.items) || [];
     var md = (meta && meta[key]) || {};
     var watch = md.list === "watch";
     var pick = md.list === "pick" || (!watch && items.some(function (i) { return /pick/i.test(i.disclosure || ""); }));
     var ribbon = pick ? '<div class="ch-ribbon"><span>\uD83E\uDE91 Armchair Pick</span></div>' : "";
     var badges = (watch ? '<span class="ch-watch">\uD83D\uDC40 Watchlist</span>' : "");
+    var cap = caps && caps.mc && caps.mc[code];
     var tags = (md.type ? '<span class="ch-type">' + esc(md.type) + "</span>" : "") +
-      (md.sub ? md.sub.split(",").map(function (x) { return x.trim() ? '<span class="ch-tag">' + esc(x.trim()) + "</span>" : ""; }).join("") : "");
+      (md.sub ? md.sub.split(",").map(function (x) { return x.trim() ? '<span class="ch-tag">' + esc(x.trim()) + "</span>" : ""; }).join("") : "") +
+      (cap ? '<span class="ch-mc">Market cap<b>' + fmtCap(cap) + "</b></span>" : "");
     var mm = md.memo, memo = "";
     if (mm && (mm.pdf || mm.article)) {
       memo = '<div class="ch-memo-btns">' +
@@ -182,12 +188,12 @@
     }
   }
 
-  function mount(meta, data) {
+  function mount(meta, data, caps) {
     if (document.querySelector(".aa-ch")) return true;
     var box = titleBox();
     var root = document.querySelector("[data-aa-pc]");
     if (!box && !root) return false;
-    var el = build(meta, data);
+    var el = build(meta, data, caps);
     var startH = box ? box.offsetHeight : 0;
     if (box) { box.parentNode.insertBefore(el, box); box.style.display = "none"; }
     else root.parentNode.insertBefore(el, root);
@@ -273,13 +279,13 @@
   setTimeout(function () { clearInterval(gTick); }, 30000);
   setTimeout(function () { gObs.disconnect(); }, 120000);
 
-  Promise.all([getJSON("meta.json"), getJSON("c/" + key + ".json")]).then(function (r) {
-    var meta = r[0], data = r[1];
+  Promise.all([getJSON("meta.json"), getJSON("c/" + key + ".json"), getJSON("mcap.json")]).then(function (r) {
+    var meta = r[0], data = r[1], caps = r[2];
     if (!data) { var t = nativeTitle(); if (t) t.style.color = "#1A1A1A"; return; } // no database entry: leave beehiiv's page as it is
-    var done = mount(meta, data), head = addHeading();
+    var done = mount(meta, data, caps), head = addHeading();
     if (done && head) return;
     var obs = new MutationObserver(function () {
-      if (!done) done = mount(meta, data);
+      if (!done) done = mount(meta, data, caps);
       if (!head) head = addHeading();
       if (done && head) obs.disconnect();
     });

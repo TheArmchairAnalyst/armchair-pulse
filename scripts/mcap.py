@@ -7,6 +7,7 @@ import json, os, time, urllib.request, datetime
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EXCLUDE = {"RGS"}  # foreign exempt listings: the ASX figure covers only the CDIs quoted here
 API = "https://asx.api.markitdigital.com/asx-research/1.0/companies/{}/header"
+STATS = "https://asx.api.markitdigital.com/asx-research/1.0/companies/{}/key-statistics"
 
 def tickers():
     t = {r[0] for r in json.load(open(os.path.join(R, "companies.json"))) if r and r[0]}
@@ -14,14 +15,26 @@ def tickers():
     t |= {f[:-5] for f in os.listdir(os.path.join(R, "c")) if f.endswith(".json")}
     return sorted(x for x in t if x.isalnum() and x.upper() == x and 2 <= len(x) <= 4 and x not in EXCLUDE)
 
-def fetch(code):
+def get(url):
     for _ in range(3):
         try:
-            req = urllib.request.Request(API.format(code), headers={"User-Agent": "armchair-pulse"})
+            req = urllib.request.Request(url, headers={"User-Agent": "armchair-pulse"})
             return json.load(urllib.request.urlopen(req, timeout=20)).get("data") or {}
         except Exception:
             time.sleep(2)
     return None
+
+def fetch(code):
+    """Market cap = shares on issue x last price. The feed's own marketCap field lags
+    by days for many companies, so it is used only to spot suspended ones (0)."""
+    h = get(API.format(code))
+    if h is None:
+        return None
+    if not h.get("marketCap") or not h.get("priceLast"):
+        return {}
+    s = get(STATS.format(code)) or {}
+    n = s.get("numOfShares")
+    return {"marketCap": n * h["priceLast"] if n else h["marketCap"]}
 
 def main():
     path = os.path.join(R, "mcap.json")

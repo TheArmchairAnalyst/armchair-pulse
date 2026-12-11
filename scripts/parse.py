@@ -56,6 +56,7 @@ def inline_html(el):
 
 SRC_LINK = re.compile(r"announcements\.asx\.com\.au|asx\.com\.au/asxpdf|asx\.com\.au/asx/v2/statistics|marketindex\.com\.au/asx/[a-z0-9]+/announcements|cdn-api\.markitdigital\.com")
 CODE_RE = re.compile(r"^[A-Z0-9]{2,4}$")
+PLAIN_TAIL = re.compile(r"\(\s*([A-Z0-9]{2,4})\s*((?:,[^()]*)?)\)\s*\.?\s*$")
 TAIL_RE = re.compile(r"(?:<b>)?\s*\(\s*(?:</?b>\s*)*<a [^>]+>[^<]*(?:<[^>]+>[^<]*)*?</a>(?P<rest>(?:(?!\().)*?)\)\s*(?:</b>)?\s*\.?\s*(?:</b>)?\s*$")
 
 
@@ -63,6 +64,12 @@ def detect(p, txt):
     """Return (ticker, source_link) when the paragraph is a Pulse Check item."""
     links = [a for a in p.find_all("a") if SRC_LINK.search(a.get("href", ""))]
     if not links:
+        # no announcement link: accept a closing disclosure like "(CBL, held, Armchair Pick)"
+        # when the same ticker is named as (ASX: CBL) earlier in the paragraph
+        m = PLAIN_TAIL.search(txt)
+        named = [RENAMES.get(x, x) for x in TICK_RE.findall(txt)]
+        if m and RENAMES.get(m.group(1), m.group(1)) in named:
+            return RENAMES.get(m.group(1), m.group(1)), None
         return None, None
     # signature: a source link whose text is a ticker code, inside the closing parenthetical
     for a in reversed(links):
@@ -135,6 +142,15 @@ def parse_post(path):
             body = inline_html(b)
             disclosure = ""
             tail = TAIL_RE.search(body)
+            src = link["href"] if link else ""
+            if not link and tail:
+                ah = re.search(r"href=['\"]([^'\"]+)", tail.group(0))
+                src = ah.group(1) if ah else ""   # non-ASX source (company newsroom etc.) in the closing parenthetical
+            if not link and not tail:
+                pt = re.search(r"\(\s*(?:</?[bi]>\s*)*" + tick + r"\s*(?:</?[bi]>\s*)*((?:,[^()]*)?)\)\s*(?:</?[bi]>\s*)*\.?\s*(?:</?[bi]>\s*)*$", body)
+                if pt:
+                    disclosure = clean(re.sub(r"<[^>]+>", "", pt.group(1))).strip(" ,|")
+                    body = re.sub(r"(<[bi]>\s*)+$", "", body[: pt.start()].rstrip()).rstrip()
             if tail:
                 disclosure = clean(re.sub(r"<[^>]+>", "", tail.group("rest"))).strip(" ,|")
                 body = body[: tail.start()].rstrip()
@@ -152,10 +168,10 @@ def parse_post(path):
                 "ticker": tick,
                 "company": company,
                 "html": body,
-                "pdf": link["href"],
+                "pdf": src,
                 "take_html": [],
                 "disclosure": disclosure if re.search(r"pick", disclosure, re.I) else "",  # only Armchair Picks get a badge
-                "held": bool(re.search(r"held", disclosure, re.I)),
+                "held": bool(re.search(r"(?<!not )held", disclosure, re.I)),
                 "also": also,
                 "section": section,
                 "post": slug,
@@ -163,6 +179,8 @@ def parse_post(path):
             }
             items.append(cur)
             continue
+        if cur and not cur.get("_taking") and len(txt) <= 60 and is_italic_block(b):
+            continue           # image caption between an item and its take
         if cur and cur.get("_taking") and is_italic_block(b):
             cur["take_html"].append(inline_html(b))
             continue
@@ -223,7 +241,7 @@ def main():
     # de-duplicate identical item repeated in the same post
     seen, uniq = set(), []
     for it in all_items:
-        k = (it["post"], it["ticker"], it["pdf"])
+        k = (it["post"], it["ticker"], it["pdf"] or it["html"][:80])
         if k in seen:
             continue
         seen.add(k)

@@ -95,7 +95,7 @@ function init(root){
         var long=t.length>3||t.join("").length>420;
         take='<div class="pc-take'+(long?" is-clamped":"")+'"><span class="pc-take-lbl">🪑 My take</span>'+t.map(function(p,k){return "<p"+(long&&k>=2?' class="pc-extra"':"")+">"+p+"</p>";}).join("")+(long?'<button type="button" class="pc-rm">Read more</button>':"")+"</div>";
       }
-      var mn=i.k==="mn",url=mn?i.url:i.pdf,lbl=mn?(i.via==="news"?"Source: "+i.src:"ASX announcement"):"ASX announcement";
+      var mn=i.k==="mn",url=mn?i.url:i.pdf,asx=/asx\.com\.au|markitdigital|quoteapi|marketindex\.com\.au\/asx\/[a-z0-9]+\/announcements/i.test(url||""),lbl=mn&&i.via==="news"?"Source: "+i.src:(asx?"ASX announcement":"Source");if(!url){url="https://thearmchairanalyst.com/p/"+i.post;lbl="Read the article";}
       var links='<div class="pc-links"><a href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(lbl)+' ↗</a></div>';
       var kind=mn&&i.via==="news"?"Macro News":label(i.cat);
       return '<li class="pc-item'+(mn?" is-mn":"")+'"><p class="pc-meta">'+esc(fmt(i.date))+'<span class="pc-kind">'+esc(kind)+'</span>'+disc+'</p><p class="pc-text">'+i.html+"</p>"+take+links+"</li>";

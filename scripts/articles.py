@@ -7,6 +7,15 @@ downloaded post page.
 import os, re, json, glob, time, urllib.request, concurrent.futures as cf
 from bs4 import BeautifulSoup
 
+from datetime import datetime as _dt
+from zoneinfo import ZoneInfo as _ZI
+def mel_date(s):
+    """ISO timestamp -> Melbourne calendar date (posts go out ~11am AEDT, i.e. the previous UTC day)."""
+    try:
+        return _dt.fromisoformat(s.replace("Z", "+00:00")).astimezone(_ZI("Australia/Melbourne")).date().isoformat()
+    except Exception:
+        return s[:10]
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 RAW = os.path.join(HERE, "raw")
 C = os.path.join(HERE, "data", "c")
@@ -80,7 +89,7 @@ def article_meta(slug):
             hook = t if len(t) <= 170 else t[:167].rsplit(" ", 1)[0] + "…"
             break
     return {
-        "date": meta("article:published_time")[:10],
+        "date": mel_date(meta("article:published_time")),
         "title": meta("og:title"),
         "post": slug,
         "img": meta("og:image").replace("width=1200", "width=480"),

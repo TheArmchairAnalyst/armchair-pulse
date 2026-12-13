@@ -10,6 +10,7 @@ Mentions: places a company is referred to outside its own Pulse Check items:
   - a 🪑 take on another company's item that names it
 -> "mentions" list in data/c/<T>.json (file created if the company has none yet)
 """
+from parse import mel_date
 import os, re, json, glob
 from urllib.parse import urlparse
 from bs4 import BeautifulSoup
@@ -104,7 +105,7 @@ def macro_items(path):
     s = BeautifulSoup(raw, "lxml")
     slug = os.path.basename(path)[:-5]
     title = (s.find("meta", property="og:title") or {}).get("content", slug)
-    date = ((s.find("meta", property="article:published_time") or {}).get("content", "") or "")[:10]
+    date = mel_date((s.find("meta", property="article:published_time") or {}).get("content", "") or "")
     doc = s.select_one(".dream-post-content-doc")
     out = []
     if not doc:

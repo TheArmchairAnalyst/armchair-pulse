@@ -7,6 +7,15 @@ import os, re, json, glob, html as htmlmod
 from collections import defaultdict
 from bs4 import BeautifulSoup, NavigableString
 
+from datetime import datetime as _dt
+from zoneinfo import ZoneInfo as _ZI
+def mel_date(s):
+    """ISO timestamp -> Melbourne calendar date (posts go out ~11am AEDT, i.e. the previous UTC day)."""
+    try:
+        return _dt.fromisoformat(s.replace("Z", "+00:00")).astimezone(_ZI("Australia/Melbourne")).date().isoformat()
+    except Exception:
+        return s[:10]
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 RAW = os.path.join(HERE, "raw")
 OUT = os.path.join(HERE, "data")
@@ -164,7 +173,7 @@ def parse_post(path):
             company = clean(cm.group(1)) if cm else (clean(bold.get_text()) if bold else "")
             company = re.sub(r"^(Yesterday,|Also,|Second,|First,|Third,|Finally,|And|The)\s+", "", company).strip(" ,")
             cur = {
-                "date": date[:10],
+                "date": mel_date(date),
                 "ticker": tick,
                 "company": company,
                 "html": body,

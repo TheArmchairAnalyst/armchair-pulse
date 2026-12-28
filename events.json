@@ -1,0 +1,229 @@
+{
+ "note": "Events for the Events page. start/end are YYYY-MM-DD (end optional). key=true marks a must-attend. Past events drop off automatically.",
+ "events": [
+  {
+   "start": "2027-01-11",
+   "end": "2027-01-14",
+   "name": "J.P. Morgan Healthcare Conference",
+   "org": "J.P. Morgan",
+   "city": "San Francisco",
+   "type": "Investor Event",
+   "url": "https://www.jpmorgan.com/about-us/events-conferences/health-care-conference",
+   "blurb": "The biggest week in healthcare investing. ASX biotechs head to San Francisco to pitch, partner and announce deals."
+  },
+  {
+   "start": "2027-02-03",
+   "end": "2027-02-04",
+   "name": "Health AI Australia",
+   "org": "Health AI Summit",
+   "city": "Melbourne",
+   "type": "Conference",
+   "url": "https://www.australia.health-ai-summit.com/",
+   "blurb": "Health AI for providers, builders and regulators, focused on what's affordable, trusted and proven."
+  },
+  {
+   "start": "2027-02-10",
+   "name": "From Sequence to Trial: Victoria's Oncology Advantage",
+   "org": "BioMelbourne Network",
+   "city": "Melbourne",
+   "type": "Industry Event",
+   "url": "https://biomelbournenetwork.zohobackstage.com/Symposium-FromSequencetoTrialVictoriasOncologyAdvantage#/?lang=en",
+   "blurb": "Symposium linking Victoria's oncology capabilities, from sequencing through to clinical trials."
+  },
+  {
+   "start": "2027-02-18",
+   "name": "Health First Summit 2027",
+   "org": "Health Industry Hub",
+   "city": "Sydney",
+   "type": "Conference",
+   "url": "https://www.healthindustryhub.com.au/tickets-health-first-summit-2027/",
+   "blurb": "Health Industry Hub's annual summit for the health sector."
+  },
+  {
+   "start": "2027-02-23",
+   "end": "2027-02-24",
+   "name": "Emergence 2027: The Acceleration",
+   "org": "Wholesale Investor",
+   "city": "Sydney, Hilton",
+   "type": "Investor Event",
+   "url": "https://www.eventbrite.com.au/e/emergence-2027-the-acceleration-investment-conference-sydney-tickets-2002765389192",
+   "blurb": "750 to 1,000 investors meet the CEOs behind 50+ curated opportunities."
+  },
+  {
+   "start": "2027-02-24",
+   "end": "2027-02-25",
+   "name": "5th ANZ Biologics Festival",
+   "org": "Biologics Festival",
+   "city": "Melbourne",
+   "type": "Conference",
+   "url": "https://www.eventbrite.sg/e/5th-anz-biologics-festival-2027-biopharmaacademic-anz-tickets-1990928220903",
+   "blurb": "Biopharma and academic biologics, across Australia and New Zealand."
+  },
+  {
+   "start": "2027-02-24",
+   "end": "2027-02-26",
+   "name": "CAPS27: Conference for Asia-Pacific Psychedelic Science",
+   "org": "Monash University",
+   "city": "Melbourne",
+   "type": "Conference",
+   "url": "https://www.monash.edu/medicine/caps-2027",
+   "blurb": "The region's first major psychedelic science conference. Emyria's Michael Winlo is on the program."
+  },
+  {
+   "start": "2027-02-24",
+   "name": "Regulatory Affairs Summit 2027",
+   "org": "LifeSciences Australia",
+   "city": "Canberra",
+   "type": "Conference",
+   "url": "https://www.lifesciences.au/events/lifesciences-regulatory-affairs-summit/",
+   "blurb": "Regulatory affairs for life sciences companies, in Canberra."
+  },
+  {
+   "start": "2027-03-02",
+   "end": "2027-03-03",
+   "name": "MTAA MedTech Conference",
+   "org": "MTAA",
+   "city": "Sydney, ICC",
+   "type": "Conference",
+   "url": "https://www.mtaa.org.au/events/mtaa-medtech-conference-2027",
+   "blurb": "Medtech industry conference, with the MedTech Industry Awards on 2 March."
+  },
+  {
+   "start": "2027-03-09",
+   "name": "HealthHaus Sydney",
+   "org": "LiveHaus",
+   "city": "Sydney, UTS Startups",
+   "type": "Industry Event",
+   "url": "https://events.humanitix.com/healthhaus-sydney-mar-2027",
+   "blurb": "Evening for clinicians, health leaders and HealthTech founders. Keynote, two panels, drinks."
+  },
+  {
+   "start": "2027-03-11",
+   "end": "2027-03-12",
+   "tbc": true,
+   "last": "12–13 Mar 2026",
+   "name": "Bell Potter Healthcare Horizons Summit",
+   "org": "Bell Potter",
+   "city": "Sorrento, VIC",
+   "type": "Investor Event",
+   "url": "https://bellpotter.com.au/healthcarehorizonssummit/",
+   "blurb": "Two days of ASX healthcare CEOs, firesides and analyst views on the Mornington Peninsula."
+  },
+  {
+   "start": "2027-03-19",
+   "end": "2027-03-20",
+   "name": "PRS27: Psychedelic Roundtable Symposium",
+   "org": "Psychedelics.media",
+   "city": "Melbourne, Le Méridien",
+   "type": "Investor Event",
+   "url": "https://www.eventbrite.com/e/prs27-psychedelic-roundtable-symposium-tickets-1996425098211",
+   "blurb": "Where business meets science. 200+ psychiatrists, investors and biotech execs on psychedelic therapy, regulation and commercialisation."
+  },
+  {
+   "start": "2027-03-30",
+   "tbc": true,
+   "last": "31 Mar 2026",
+   "name": "Broker Meets Biotech",
+   "org": "AusBiotech",
+   "city": "TBC",
+   "type": "Investor Event",
+   "url": "https://www.ausbiotech.org/events",
+   "blurb": "AusBiotech's series putting listed biotechs in front of the broker community."
+  },
+  {
+   "start": "2027-05-11",
+   "end": "2027-05-12",
+   "name": "Bio Connections Australia",
+   "org": "Informa",
+   "city": "Melbourne",
+   "type": "Conference",
+   "key": true,
+   "url": "https://www.informa.com.au/bio-connections-australia/",
+   "blurb": "Translation, commercialisation and partnering for Australian biotech."
+  },
+  {
+   "start": "2027-05-19",
+   "end": "2027-05-20",
+   "name": "Digital Health Festival",
+   "org": "Terrapinn",
+   "city": "Melbourne, MCEC",
+   "type": "Conference",
+   "url": "https://www.terrapinn.com/exhibition/digital-health-festival/",
+   "blurb": "Australia's largest digital health event. 8,000+ health executives, clinicians and founders."
+  },
+  {
+   "start": "2027-06-16",
+   "end": "2027-06-18",
+   "name": "ARCS Annual Conference",
+   "org": "LifeSciences Australia",
+   "city": "Sydney, ICC",
+   "type": "Conference",
+   "url": "https://www.lifesciences.au/annual-conference/",
+   "blurb": "Regulatory, clinical, safety and market access for therapeutic products."
+  },
+  {
+   "start": "2027-08-09",
+   "end": "2027-08-10",
+   "name": "Bioshares Biotech Summit",
+   "org": "Bioshares",
+   "city": "Hobart",
+   "type": "Investor Event",
+   "key": true,
+   "url": "https://www.bioshares.com.au/",
+   "blurb": "The annual gathering of ASX biotech investors, fund managers and CEOs."
+  },
+  {
+   "start": "2027-08-23",
+   "end": "2027-08-27",
+   "name": "AusBiotech International Conference + AusMedtech",
+   "org": "AusBiotech",
+   "city": "Brisbane",
+   "type": "Conference",
+   "key": true,
+   "url": "https://www.ausbiotech.org/ABT/Events/Biggest-Week-in-Biotech.aspx",
+   "blurb": "Australia's Biggest Week in Biotech. Moved to August in 2027 for the Rugby World Cup."
+  },
+  {
+   "start": "2027-08-23",
+   "name": "AusBiotech Invest",
+   "org": "AusBiotech",
+   "city": "Brisbane",
+   "type": "Investor Event",
+   "key": true,
+   "url": "https://www.ausbiotech.org/ABT/Events/Biggest-Week-in-Biotech.aspx",
+   "blurb": "Investor forum opening Australia's Biggest Week in Biotech."
+  },
+  {
+   "start": "2027-09-15",
+   "tbc": true,
+   "last": "16 Sep 2026",
+   "name": "E&P Small Cap Healthcare Conference",
+   "org": "E&P",
+   "city": "Sydney",
+   "type": "Investor Event",
+   "blurb": "E&P's annual showcase of ASX small-cap healthcare companies."
+  },
+  {
+   "start": "2027-10-11",
+   "tbc": true,
+   "last": "12 Oct 2026",
+   "name": "Canaccord Genuity Drug and Device Conference",
+   "org": "Canaccord Genuity",
+   "city": "Australia",
+   "type": "Investor Event",
+   "blurb": "Canaccord's drug and device day for ASX-listed healthcare companies."
+  },
+  {
+   "start": "2027-11-16",
+   "end": "2027-11-19",
+   "tbc": true,
+   "last": "17–20 Nov 2026",
+   "name": "Bell Potter Healthcare Conference",
+   "org": "Bell Potter",
+   "city": "Virtual",
+   "type": "Investor Event",
+   "url": "https://belldirect.com.au/bell-potters-healthcare-conference-2025",
+   "blurb": "Bell Potter's virtual week of small and mid-cap healthcare presentations, streamed to clients."
+  }
+ ]
+}
